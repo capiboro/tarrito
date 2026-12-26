@@ -4,22 +4,24 @@
   const W = 229, H = 129, PISO = 116, RX = 44;   // unidades de juego; en pantalla se multiplican por 1,4
   const BASURA = { platano: [10, 18, 15], lata: [25, 12, 18], pescado: [50, 25, 14], dorada: [100, 12, 18] };
   const MEJORAS = { iman: 420, propulsor: 300, escudo: 0, grito: 45, muerto: 240, cola: 240 };
-  const PROPIA = { neumatico: 0.8, perro: 1.3, gato: 0.35, paloma: 1.0 };          // velocidad propia de cada uno
+  const PROPIA = { neumatico: 0.8, perro: 1.3, gato: 0.35, paloma: 1.0, bolsa: 1.0 };          // velocidad propia de cada uno
   const BRINCO = { 1: { alto: 34, t: 30 }, 2: { alto: 62, t: 34 } };               // salto de perro y gato segun carril
   const AVISO = 14, EMPUJE = { perro: 1.5, gato: 1.6 };                            // pasos agazapado antes de brincar
   const VUELO = [5, 30, 58];                                                       // altura de la paloma por carril
 
   // niveles: metros hasta el punto de reciclaje y tramo de dificultad (antes era una sola partida sin fin)
+  const BONO = { pieza: 10, vida: 250, limpio: 500 }, RACHAS = [15, 40, 80];        // premios de la entrega; basura seguida sin golpes para X2, X3 y X4
+  const JX = 165;                                                                  // donde se queda el camion de la noche
   const METRO = 20, FRENO = 70, LIBRE = 330;                                       // unidades por metro; frenada; tramo final sin peligros
   const NIVELES = [{ nombre: "DIA", metros: 300, desde: 0, hasta: 1900 }, { nombre: "TARDE", metros: 400, desde: 1500, hasta: 3800 }, { nombre: "NOCHE", metros: 500, desde: 3400, hasta: 5400 }];
 
   function azar(semilla) { let a = semilla >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   // nivel sin indicar = carrera sin meta (la usan las pruebas); previo = estado con que termino el nivel anterior
-  function nuevo(semilla, nivel = -1, previo, metros = 0) {
+  function nuevo(semilla, nivel = -1, previo, metros = 0, guia = false) {
     const n = NIVELES[nivel];
-    return { ...base(semilla), nivel, meta: n ? (metros || n.metros) * METRO : Infinity, etapa: "corre", bolsa: { platano: 0, lata: 0, pescado: 0, dorada: 0 }, entregadas: 0, porEntregar: [], espera: 0, listo: false,
-      ...(previo && { puntos: previo.puntos, vidas: Math.min(3, previo.vidas + 1), escudo: previo.escudo }) };
+    return { ...base(semilla), nivel, meta: n ? (metros || n.metros) * METRO : Infinity, etapa: "corre", bolsa: { platano: 0, lata: 0, pescado: 0, dorada: 0 }, entregadas: 0, porEntregar: [], espera: 0, listo: false, guia: guia ? 0 : -1,
+      ...(previo && { puntos: previo.puntos, vidas: Math.min(3, previo.vidas + 1), escudo: previo.escudo, racha: previo.racha }) };
   }
   const nivelDe = g => { const n = NIVELES[g.nivel]; return n ? Math.min(n.hasta, n.desde + g.t) : g.t; };
   const metros = g => Math.max(0, Math.ceil((g.meta - g.mundo) / METRO));
@@ -27,8 +29,11 @@
     return { r: azar(semilla), t: 0, mundo: 0, puntos: 0, vidas: 3, fin: false, vel: 0,
       y: 0, vy: 0, suelo: true, agachado: false, invul: 0, traga: 0,
       cosas: [], avisos: [], eventos: [], prox: 130, proxBasura: 40, proxMejora: 900,
-      poder: null, poderT: 0, escudo: false, soltado: true, abajoAntes: false, golpes: {} };
+      poder: null, poderT: 0, escudo: false, soltado: true, abajoAntes: false, golpes: {},
+      racha: 0, golpeado: false, bono: null, guia: -1, guiaC: null, pide: null, jefe: null, topes: 0 };
   }
+  const multiplica = g => 1 + RACHAS.filter(n => g.racha >= n).length;
+  const jefeEn = g => g.nivel === 2 && g.meta >= 3000 ? LIBRE + 200 + Math.min(2000, g.meta * .25) : -1;      // tramo final de la noche
   const ritmo = g => 1.5 + Math.min(1, nivelDe(g) / 5400) * 0.8;      // llega al maximo a los 90 s
   const cajaRobot = g => g.poder === "cola" ? [RX - 11, PISO - g.y - 26, 22, 25] : g.agachado ? [RX - 11, PISO - 25, 22, 25] : [RX - 10, PISO - g.y - 43, 20, 42];
   function cajaCosa(c) {
@@ -36,13 +41,13 @@
     if (c.tipo === "neumatico") return [c.x + 4, PISO - 17, 13, 16];
     if (c.tipo === "perro") return [c.x + 7, base - 22, 32, 20];
     if (c.tipo === "gato") return [c.x + 9, base - 16, 22, 14];
-    if (c.tipo === "paloma") return [c.x + 4, base - 19, 20, 16];
+    if (c.tipo === "paloma" || c.tipo === "bolsa") return [c.x + 4, base - 19, 20, 16];
     return [c.x, c.y, c.w, c.h];
   }
   const choca = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
 
   function crear(g, tipo, carril) {
-    const c = { tipo, carril, clase: "peligro", x: W + 6, vx: -PROPIA[tipo], fase: 0, alza: 0, pose: "corre", w: { neumatico: 21, perro: 46, gato: 46, paloma: 30 }[tipo] };
+    const c = { tipo, carril, clase: "peligro", x: W + 6, vx: -PROPIA[tipo], fase: 0, alza: 0, pose: "corre", w: { neumatico: 21, perro: 46, gato: 46, paloma: 30, bolsa: 26 }[tipo] };
     if (tipo === "paloma") { c.alza = VUELO[carril]; c.pose = "vuela"; }
     g.cosas.push(c); return c;
   }
@@ -52,7 +57,39 @@
     const carril = tipo === "neumatico" || d < 600 ? 0 : d < 1080 ? (q < .5 ? 0 : 1) : q < .36 ? 0 : q < .74 ? 1 : 2;
     return crear(g, tipo, carril);
   }
+  // basura y peligros del mismo carril no deben llegar juntos: se confunden
+  const llegada = (g, c) => (c.x + c.w / 2 - RX) / (Math.max(1.2, g.vel) + (c.clase === "peligro" ? c.carril && EMPUJE[c.tipo] ? 1.3 : PROPIA[c.tipo] : 0));
+  const junto = (g, c) => g.cosas.some(o => o !== c && o.carril === c.carril && (o.clase === "peligro") !== (c.clase === "peligro") && Math.abs(llegada(g, o) - llegada(g, c)) < 24);
+  // camion de la noche: alcanza a verse, abre la boca, avisa el carril y lanza; al final huye y suelta latas doradas
+  function camion(g, falta) {
+    const j = g.jefe; j.t++;
+    if (j.sale) { j.vx += .05; j.x += j.vx; if (j.x > W + 30) g.jefe = { fuera: true }; return; }
+    j.x += (JX - j.x) * .035; if (j.boca) j.boca--;
+    if (falta < LIBRE + 60) {
+      j.sale = true; j.boca = 40; j.va = null; g.eventos.push("huye");
+      for (let i = 0; i < 5; i++) g.cosas.push({ tipo: "dorada", carril: 1, clase: "basura", p: 100, w: 12, h: 18, x: j.x + 8 + i * 24, y: PISO - 45, vx: 0, fase: i });
+      return;
+    }
+    j.lanza--;
+    if (j.lanza === 32) { const q = g.r(); j.va = q < .38 ? 0 : q < .8 ? 1 : 2; j.boca = 46; g.eventos.push("abre"); }
+    if (j.lanza <= 0) {
+      const c = crear(g, j.va ? "bolsa" : "neumatico", j.va); c.x = j.x - 6; c.alza = j.va ? 24 : 0; g.eventos.push("lanza");
+      j.va = null; j.lanza = Math.round(100 + g.r() * 35);
+    }
+  }
+  // practica: el tiempo se detiene justo antes del peligro hasta que se aprieta lo correcto; aqui no se pierden vidas
+  function practica(g, o) {
+    g.pide = null; const c = g.guiaC; if (!c) return false;
+    const b = cajaCosa(c), v = g.vel - c.vx, llega = (b[0] - (RX + 11)) / v, sale = (b[0] + b[2] - (RX - 11)) / v;
+    if (sale < -4) { g.guiaC = null; g.prox = 70; if (++g.guia > 1) { g.guia = -1; g.eventos.push("guia"); } return false; }
+    if (g.guia === 0) { o.abajo = false; if (g.suelo && llega < 9 && llega > -3) g.pide = "salto"; }
+    else if (llega < 10 && sale > 0) g.pide = "abajo";
+    if (!g.pide) return false;
+    if (g.pide === "salto") { if (!o.salto) g.soltado = true; return !(o.salto && g.soltado); }
+    return !o.abajo;
+  }
   function mover(g, c) {
+    if (c.tipo === "bolsa") { c.alza += (VUELO[c.carril] - c.alza) * .12; return; }
     if (c.huye || c.tipo === "neumatico" || c.tipo === "paloma" || !c.carril) return;
     const b = BRINCO[c.carril];
     if (c.pose === "corre" || c.pose === "agazapa") {
@@ -77,7 +114,9 @@
 
   // ordenes: {salto, abajo} = teclas apretadas en este paso
   function paso(g, o) {
-    g.eventos.length = 0; if (g.fin) return g; g.t++;
+    g.eventos.length = 0; if (g.fin) return g;
+    o = { salto: !!o.salto, abajo: !!o.abajo }; if (g.guia >= 0 && practica(g, o)) return g;
+    g.t++;
     const vuela = g.poder === "propulsor", antes = g.agachado;
     // colgado de la cola: una pulsacion nueva de "abajo" lo suelta; al soltarse queda protegido un momento
     if (g.poder === "cola" && o.abajo && !g.abajoAntes) { g.poder = null; g.poderT = 0; g.vy = 0; g.invul = Math.max(g.invul, 50); g.eventos.push("suelta"); }
@@ -90,7 +129,7 @@
     else {
       if (o.salto && g.soltado && g.suelo && !g.agachado) { g.vy = 4.3; g.suelo = false; g.soltado = false; g.eventos.push("salto"); }
       if (!g.suelo) {
-        if (!o.salto && g.vy > 2) g.vy = 2;                      // salto corto si suelta
+        if (!o.salto && g.vy > 2 && g.guia !== 0) g.vy = 2;                      // salto corto si suelta
         g.vy -= o.abajo ? .5 : .2; g.y += g.vy;                  // abajo en el aire: cae rapido
         if (g.y <= 0) { g.y = 0; g.vy = 0; g.suelo = true; }
       }
@@ -105,31 +144,36 @@
       g.etapa = "entrega"; g.espera = 40; g.eventos.push("llega");
       for (const k of Object.keys(g.bolsa)) for (let i = 0; i < g.bolsa[k]; i++) g.porEntregar.push(k);
     } else if (g.etapa === "entrega" && --g.espera <= 0) {
-      if (g.porEntregar.length) { const n = Math.ceil(g.porEntregar.length / 30); g.vuelan = g.porEntregar.splice(0, n)[0]; g.entregadas += n; g.espera = 6; g.eventos.push("entrega"); }
-      else { g.etapa = "listo"; g.listo = true; g.eventos.push("nivel"); }
+      if (g.porEntregar.length) { const n = Math.ceil(g.porEntregar.length / 30); g.vuelan = g.porEntregar.splice(0, n)[0]; g.entregadas += n; g.puntos += n * BONO.pieza; g.espera = 6; g.eventos.push("entrega"); }
+      else { g.etapa = "listo"; g.listo = true; g.bono = { pieza: g.entregadas * BONO.pieza, vida: g.vidas * BONO.vida, limpio: g.golpeado ? 0 : BONO.limpio }; g.puntos += g.bono.vida + g.bono.limpio; g.eventos.push("nivel"); }
     }
     if (g.invul) g.invul--; if (g.traga) g.traga--;
     if (g.poderT && --g.poderT === 0) { if (vuela || cuelga || g.poder === "muerto") g.invul = Math.max(g.invul, 50); g.poder = null; }
     g.prox--; g.proxBasura--; g.proxMejora--;
-    if (g.prox <= 0 && falta > LIBRE) { const c = peligro(g); g.prox = (c.tipo === "gato" ? 135 : 112) + g.r() * 70 - Math.min(18, nivelDe(g) / 300); }
-    if (g.proxBasura <= 0 && falta > LIBRE - 90) { basura(g); g.proxBasura = vuela ? 16 : cuelga ? 26 : 38 + g.r() * 45; if (vuela) g.cosas[g.cosas.length - 1].y = PISO - 62 - g.r() * 16; if (cuelga) { const c = g.cosas[g.cosas.length - 1]; c.carril = 2; c.y = PISO - c.h - 60 - g.r() * 6; } }
-    if (g.proxMejora <= 0 && falta > LIBRE + 400) { mejora(g); g.proxMejora = 900 + g.r() * 500; }
+    const zonaJefe = jefeEn(g), hayJefe = g.jefe && !g.jefe.fuera;
+    if (g.etapa === "corre" && !g.jefe && falta <= zonaJefe) { g.jefe = { t: 0, x: W + 24, vx: 0, boca: 0, va: null, lanza: 170 }; g.eventos.push("jefe"); }
+    else if (hayJefe) camion(g, falta);
+    if (g.guia >= 0) { if (g.prox <= 0 && !g.guiaC) g.guiaC = crear(g, g.guia ? "paloma" : "neumatico", g.guia ? 1 : 0); }
+    else if (g.prox <= 0 && falta > Math.max(LIBRE, zonaJefe + 230)) { const c = peligro(g); if (junto(g, c) && g.topes++ < 8) { g.cosas.pop(); g.prox = 6; } else { g.topes = 0; g.prox = (c.tipo === "gato" ? 135 : 112) + g.r() * 70 - Math.min(18, nivelDe(g) / 300); } }
+    if (g.proxBasura <= 0 && falta > LIBRE - 90) { basura(g); g.proxBasura = vuela ? 16 : cuelga ? 26 : 38 + g.r() * 45; if (vuela) g.cosas[g.cosas.length - 1].y = PISO - 62 - g.r() * 16; if (cuelga) { const c = g.cosas[g.cosas.length - 1]; c.carril = 2; c.y = PISO - c.h - 60 - g.r() * 6; }
+      const c = g.cosas[g.cosas.length - 1]; if (hayJefe && !g.jefe.sale) c.x = g.jefe.x; if (!vuela && !cuelga && junto(g, c)) { g.cosas.pop(); g.proxBasura = 12; } }
+    if (g.proxMejora <= 0 && falta > Math.max(LIBRE, zonaJefe) + 400) { mejora(g); if (junto(g, g.cosas[g.cosas.length - 1])) { g.cosas.pop(); g.proxMejora = 12; } else g.proxMejora = 900 + g.r() * 500; }
     for (const c of g.cosas) {
       c.x += c.vx - g.vel; c.fase += .12; if (c.clase === "peligro") mover(g, c);
       if (c.clase === "basura" && g.poder === "iman" && c.x < 170 && !g.agachado) { c.x += (RX - 6 - c.x) * .09; c.y += (PISO - g.y - 36 - c.y) * .09; }
-      if (g.poder === "grito" && c.clase === "peligro" && c.tipo !== "neumatico" && !c.huye) { c.huye = true; c.vx = 3.4; c.pose = c.tipo === "paloma" ? "vuela" : "corre"; }
+      if (g.poder === "grito" && c.clase === "peligro" && ["perro", "gato", "paloma"].includes(c.tipo) && !c.huye) { c.huye = true; c.vx = 3.4; c.pose = c.tipo === "paloma" ? "vuela" : "corre"; }
       if (c.huye && c.tipo !== "paloma") c.alza = Math.max(0, c.alza - 3);
       const yo = cajaRobot(g);
       if (c.clase !== "peligro") {
         if (!g.agachado && choca([yo[0] - 4, yo[1] - 3, yo[2] + 8, yo[3] + 3], [c.x, c.y, c.w, c.h])) {
           c.muerta = true; g.traga = 14;
-          if (c.clase === "basura") { g.puntos += c.p; g.bolsa[c.tipo]++; avisar(g, c.x, c.y - 4, "+" + c.p); g.eventos.push("traga"); }
+          if (c.clase === "basura") { const antes = multiplica(g); g.racha++; const m = multiplica(g); g.puntos += c.p * m; g.bolsa[c.tipo]++; avisar(g, c.x, c.y - 4, "+" + c.p * m); g.eventos.push(m > antes ? "racha" : "traga"); }
           else { g.eventos.push("mejora"); if (c.tipo === "escudo") g.escudo = true; else { g.poder = c.tipo; g.poderT = MEJORAS[c.tipo]; if (c.tipo === "cola") g.invul = Math.max(g.invul, 35); } }
         }
-      } else if (!c.huye && !g.invul && g.poder !== "propulsor" && !(g.poder === "muerto" && c.tipo !== "neumatico") && choca(yo, cajaCosa(c))) {      // volando no hay como esquivar
+      } else if (!c.huye && !g.invul && g.poder !== "propulsor" && !(g.poder === "muerto" && !["neumatico", "bolsa"].includes(c.tipo)) && g.guia < 0 && choca(yo, cajaCosa(c))) {      // volando no hay como esquivar
         const k = c.tipo + " " + ["bajo", "medio", "alto"][c.carril]; g.golpes[k] = (g.golpes[k] || 0) + 1; g.invul = 100;
         if (g.escudo) { g.escudo = false; g.eventos.push("escudo"); }
-        else { g.vidas--; g.eventos.push("golpe"); if (g.vidas <= 0) { g.fin = true; g.eventos.push("fin"); break; } }
+        else { g.vidas--; g.racha = 0; g.golpeado = true; g.eventos.push("golpe"); if (g.vidas <= 0) { g.fin = true; g.eventos.push("fin"); break; } }
       }
     }
     g.cosas = g.cosas.filter(c => !c.muerta && c.x > -50 && c.x < W + 60);
@@ -145,7 +189,7 @@
       if (g.poder === "propulsor") return o;
       const ps = g.cosas.filter(c => c.clase === "peligro" && !c.huye).map(c => {
         const b = cajaCosa(c), v = Math.max(.1, g.vel - (c.pose === "agazapa" ? -EMPUJE[c.tipo] : c.vx)); return { c, llega: (b[0] - (RX + 11)) / v, sale: (b[0] + b[2] - (RX - 11)) / v };
-      }).filter(p => p.sale > 0 && !(g.poder === "muerto" && p.c.tipo !== "neumatico")).sort((a, b) => a.llega - b.llega);
+      }).filter(p => p.sale > 0 && !(g.poder === "muerto" && !["neumatico", "bolsa"].includes(p.c.tipo))).sort((a, b) => a.llega - b.llega);
       for (const { c } of ps) if (c.falla === undefined) c.falla = g.r() < torpeza;
       if (g.poder === "cola") { m.mantiene = 0; o.abajo = ps.some(p => !p.c.falla && p.c.carril === 2 && p.llega < 14); return o; }
       for (const p of ps) {
@@ -155,11 +199,11 @@
       }
       if (g.suelo && !m.mantiene && !o.abajo) {
         const b = g.cosas.find(c => c.clase === "basura" && c.carril === 2 && c.x > RX && (c.x - RX) / Math.max(.5, g.vel) < 20);
-        if (b && !ps.some(p => p.llega < 75)) m.mantiene = 24;
+        if (b && !ps.some(p => p.llega < 75) && !(g.jefe && g.jefe.lanza < 48 && !g.jefe.sale)) m.mantiene = 24;
       }
       if (m.mantiene) { m.mantiene--; o.salto = true; o.abajo = false; }
       return o;
     };
   }
-  raiz.Reglas = { NIVELES, METRO, metros, W, H, PISO, RX, MEJORAS, nuevo, paso, piloto, crear, cajaRobot, cajaCosa };
+  raiz.Reglas = { BONO, RACHAS, multiplica, NIVELES, METRO, metros, W, H, PISO, RX, MEJORAS, nuevo, paso, piloto, crear, cajaRobot, cajaCosa };
 })(typeof module !== "undefined" ? module.exports : window);
