@@ -3,7 +3,7 @@ const { MEJORAS, NIVELES } = Reglas, W = 320, H = 180, K = 1.4, PISO = 158, RX =
 const py = v => v * K - (Reglas.PISO * K - PISO);     // de unidades de juego a pixeles (x: solo por K)
 const Q = new URLSearchParams(location.search), TV = Q.has("tv") || !!window.MODO_TV, ALTO = Q.get("tv") === "alto", CORRE = !TV ? 0 : ALTO ? 8 : 34, FOTO = Q.get("foto");
 const lienzo = document.getElementById("c"), x = lienzo.getContext("2d");
-const NOMBRES = ["robot_espia", "robot_cerrado", "vida12", "vida14", "platano", "lata", "pescado", "dorada", "iman", "propulsor", "escudo", "grito", "muerto", "cola", "flor", "robot", "robot_cuerpo", "robot_tapa", "casa", "reciclaje", ...["dia", "tarde", "noche"].flatMap(h => ["cielo", "ciudad", "cerros", "suelo"].map(c => "fondo_" + c + "_" + h)), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => "neumatico" + i),
+const NOMBRES = ["robot_espia", "robot_cerrado", "vida12", "vida14", "platano", "lata", "pescado", "dorada", "iman", "propulsor", "escudo", "grito", "muerto", "cola", "flor", "robot", "robot_cuerpo", "robot_tapa", "casa", "titulo", "reciclaje", ...["dia", "tarde", "noche"].flatMap(h => ["cielo", "ciudad", "cerros", "suelo"].map(c => "fondo_" + c + "_" + h)), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => "neumatico" + i),
   ...[1, 2, 3, 4].flatMap(i => ["perro" + i, "paloma" + i]), ...[1, 2, 3, 4, 5, 6, 7].map(i => "gato" + i), ...[1, 2, 3, 4, 5, 6].flatMap(i => ["cuerpo", "tapa", "hueco"].map(p => "robot" + i + "_" + p))];
 const I = {};
 const caja = (c, a, b, w, h, k) => { (k || x).fillStyle = c; (k || x).fillRect(Math.round(a), Math.round(b), w, h); };
@@ -236,10 +236,10 @@ const mejor = () => { const r = rutaDe(largo), f = filas(r)[0]; return f ? "RECO
 function menu() {
   paisaje("tarde", 60); edificio(I.casa, (W - I.casa.width) / 2 + 14);
   sombra(RX - 6, 44, 0); x.save(); x.translate(-6, 0); quieto(); x.restore();
-  letrero("TARRITO", W / 2, 7, 4, "#ff4a4a", "#8c2a9c"); letrero("RUTA DEL RECICLAJE", 198, 154, 2, CREMA);
+  x.drawImage(I.titulo, Math.round((W - I.titulo.width) / 2), 8);
   marco(119, 85, 110, 64);                          // START grande y el resto mas chico, para que se vea la casa
   MENU.forEach(([n, f], i) => { const b = i ? 97 + i * 12 : 91, h = i ? 12 : 17, si = i === elegido; if (si) caja("#8c2a9c", 124, b - 2, 100, h - 1); if (!si || parpadea()) letrero(n, 174, b, i ? 1 : 2, si ? CREMA : "#d0b0d0"); zona(110, b - 3, 128, h, () => { elegido = i; f(); }); });
-  letrero(mejor(), 198, 171, 1, VERDE);
+  letrero(mejor(), 174, 162, 1, VERDE);
 }
 function opciones() {
   paisaje("tarde", 200); velo(.72); letrero("LARGO DE LA RUTA", W / 2, 10, 2, TURQ);
