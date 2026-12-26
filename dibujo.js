@@ -5,6 +5,7 @@ const Q = new URLSearchParams(location.search), TV = Q.has("tv") || !!window.MOD
 const lienzo = document.getElementById("c"), x = lienzo.getContext("2d");
 const NOMBRES = ["robot_espia", "robot_cerrado", "vida12", "vida14", "platano", "lata", "pescado", "dorada", "iman", "propulsor", "escudo", "grito", "muerto", "cola", "flor", "robot", "robot_cuerpo", "robot_tapa", "casa", "titulo", "reciclaje", ...["dia", "tarde", "noche"].flatMap(h => ["cielo", "ciudad", "cerros", "suelo"].map(c => "fondo_" + c + "_" + h)), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => "neumatico" + i),
   ...[1, 2, 3, 4].flatMap(i => ["perro" + i, "paloma" + i]), ...[1, 2, 3, 4, 5, 6, 7].map(i => "gato" + i), ...[1, 2, 3, 4, 5, 6].flatMap(i => ["cuerpo", "tapa", "hueco"].map(p => "robot" + i + "_" + p))];
+const EDICION = "4";                               // sube en cada publicacion, igual que version.txt y los ?v= de index.html
 const I = {};
 const caja = (c, a, b, w, h, k) => { (k || x).fillStyle = c; (k || x).fillRect(Math.round(a), Math.round(b), w, h); };
 // tv=1: 16:9 corrido a la derecha, porque el marco tapa el borde izquierdo. tv=alto: solo 202 px de ancho, para una pantalla casi cuadrada
@@ -21,7 +22,7 @@ function texto(s, a, b, e, c, centro) {
 }
 
 // ---------- letras de 5x7 para titulos y avisos (cada signo es una fila: codigo - 48)
-const GRANDES = Object.fromEntries("W:AAAEEKA|Ñ:>0AIECA|A:>AAOAAA|B:NAANAAN|C:?@@@@@?|D:NAAAAAN|E:O@@N@@O|F:O@@N@@@|G:?@@CAA?|H:AAAOAAA|I:O44444O|J:72222B<|K:ABDHDBA|L:@@@@@@O|M:AKEEAAA|N:AIIECCA|O:>AAAAA>|P:NAAN@@@|Q:>AAAEB=|R:NAANDBA|S:?@@>11N|T:O444444|U:AAAAAA>|V:AAAAA:4|X:AA:4:AA|Y:AA:4444|Z:O1248@O|0:>ACEIA>|1:4<4444>|2:>A168@O|3:N11>11N|4:26:BO22|5:O@N11A>|6:>@@NAA>|7:O124888|8:>AA>AA>|9:>AA?11>|-:000O000|+:044O440|!:4444404".split("|").map(s => [s[0], [...s.slice(2)].map(q => q.charCodeAt(0) - 48)]));
+const GRANDES = Object.fromEntries("W:AAAEEKA|Ñ:>0AIECA|A:>AAOAAA|B:NAANAAN|C:?@@@@@?|D:NAAAAAN|E:O@@N@@O|F:O@@N@@@|G:?@@CAA?|H:AAAOAAA|I:O44444O|J:72222B<|K:ABDHDBA|L:@@@@@@O|M:AKEEAAA|N:AIIECCA|O:>AAAAA>|P:NAAN@@@|Q:>AAAEB=|R:NAANDBA|S:?@@>11N|T:O444444|U:AAAAAA>|V:AAAAA:4|X:AA:4:AA|Y:AA:4444|Z:O1248@O|0:>ACEIA>|1:4<4444>|2:>A168@O|3:N11>11N|4:26:BO22|5:O@N11A>|6:>@@NAA>|7:O124888|8:>AA>AA>|9:>AA?11>|-:000O000|+:044O440|!:4444404|.:0000044".split("|").map(s => [s[0], [...s.slice(2)].map(q => q.charCodeAt(0) - 48)]));
 function letrero(s, a, b, e, c, sombra) {           // centrado en a; con sombra para los titulos
   s = String(s); a = Math.round(a - (s.length * 6 - 1) * e / 2);
   const pasa = (col, m, d) => [...s].forEach((ch, i) => GRANDES[ch]?.forEach((g, f) => { for (let k = 0; k < 5; k++) if (g & (16 >> k)) caja(col, a + (i * 6 + k) * e - m, b + f * e - m + d, e + 2 * m, e + 2 * m); }));
@@ -240,6 +241,7 @@ function menu() {
   marco(119, 85, 110, 64);                          // START grande y el resto mas chico, para que se vea la casa
   MENU.forEach(([n, f], i) => { const b = i ? 97 + i * 12 : 91, h = i ? 12 : 17, si = i === elegido; if (si) caja("#8c2a9c", 124, b - 2, 100, h - 1); if (!si || parpadea()) letrero(n, 174, b, i ? 1 : 2, si ? CREMA : "#d0b0d0"); zona(110, b - 3, 128, h, () => { elegido = i; f(); }); });
   letrero(mejor(), 174, 162, 1, VERDE);
+  letrero("BETA", 30, 6, 2, VERDE); letrero("V0." + EDICION, 302, 169, 1, CREMA);
 }
 function opciones() {
   paisaje("tarde", 200); velo(.72); letrero("LARGO DE LA RUTA", W / 2, 10, 2, TURQ);
