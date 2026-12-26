@@ -6,4 +6,18 @@
 <meta name="theme-color" content="#0b070f"><link rel="manifest" href="manifest.json"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
 <style>html,body{margin:0;height:100%;background:#0b070f;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}canvas{position:absolute;inset:0;margin:auto;image-rendering:pixelated;display:block}#gira{display:none}@media (orientation:portrait) and (pointer:coarse){#gira{display:block;position:fixed;left:0;right:0;bottom:12vh;text-align:center;color:#96ff8c;font:bold 18px sans-serif}}</style></head>
 <body><div id="gira">Gira el celular para verlo más grande</div><canvas id="c" width="320" height="180"></canvas>
-<script src="reglas.js"></script><script src="dibujo.js"></script></body></html>
+<script src="reglas.js?v=3"></script><script src="dibujo.js?v=3"></script>
+<script>
+// Al abrir o volver al juego mira si hay una version nueva; solo recarga estando en el menu, y una vez por version.
+const VERSION = "3";
+async function revisa() {
+  try {
+    const v = (await (await fetch("version.txt", { cache: "no-store" })).text()).trim();
+    if (!/^\d+$/.test(v) || v === VERSION || modo !== "menu" || sessionStorage.getItem("recarga") === v) return;
+    sessionStorage.setItem("recarga", v);
+    await Promise.all(["./", "dibujo.js?v=" + v, "reglas.js?v=" + v].map(u => fetch(u, { cache: "reload" })));
+    location.reload();
+  } catch (e) {}
+}
+revisa(); document.addEventListener("visibilitychange", () => { if (!document.hidden) revisa(); });
+</script></body></html>
