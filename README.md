@@ -10,6 +10,10 @@ Juego de carrera pixelado del Club del Basurero. Se juega en el navegador, en co
 - **Pausa:** P, Escape o el botón de arriba. **Silenciar:** M.
 - **Multiplicador:** junta basura sin golpes y los puntos suben hasta X4.
 
-Junta basura, esquiva neumáticos, quiltros, gatos, palomas y un camión de mal genio, y llega al punto de reciclaje. Los puntajes se guardan solo en tu navegador.
+Junta basura, esquiva neumáticos, quiltros, gatos y palomas, y llega al punto de reciclaje. Al final de cada nivel te espera uno de los cuatro villanos de la Banda de la Mugre: Don Ratón, el Barón Moscardón, La Bolsa o Smog.
+
+En **Sin fin** no hay meta: corre lo más lejos que puedas, con un villano cada 400 metros.
+
+Los puntajes se guardan solo en tu navegador.
 
 © Club del Basurero. Todos los derechos reservados.
