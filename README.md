@@ -6,6 +6,7 @@ Juego de carrera pixelado del Club del Basurero. Se juega en el navegador, en co
 
 - **Saltar:** Espacio, o tocar la mitad derecha de la pantalla.
 - **Agacharse:** Flecha abajo, o tocar la mitad izquierda.
+- **Poderes:** se guardan en las dos casillas de abajo. Tócalas, o usa las teclas 1 y 2, cuando los necesites.
 - **Pausa:** P, Escape o el botón de arriba. **Silenciar:** M.
 - **Multiplicador:** junta basura sin golpes y los puntos suben hasta X4.
 
