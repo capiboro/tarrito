@@ -1,8 +1,8 @@
 // node revisor.js : pide los puntajes por revisar, los vuelve a jugar y avisa cuales no calzan. Usa SERVIDOR y REVISOR_CLAVE.
-import { createRequire } from "node:module"; import { existsSync, readFileSync } from "node:fs"; import { rejuega } from "./rejuega.js";
+import { createRequire } from "node:module"; import { existsSync, readFileSync } from "node:fs"; import { rejuega, rejuegaSinfin } from "./rejuega.js";
 const pide = createRequire(import.meta.url), aqui = n => new URL(n, import.meta.url), cache = {};
 const reglas = v => cache[v] ??= existsSync(aqui(`reglas/${v}.cjs`)) ? pide(`./reglas/${v}.cjs`).Reglas : null;
-export function juzga(f) { const R = reglas(f.v); if (!R) return 0; return rejuega(R, f.dia, f.toques).p === f.p ? 1 : -2; }
+export function juzga(f) { const R = reglas(f.v); if (!R) return 0; return (f.dia === 1 ? rejuegaSinfin(R, f.s, f.a, f.toques) : rejuega(R, f.dia, f.toques)).p === f.p ? 1 : -2; }
 // antes de acusar a nadie, comprueba que repite bien partidas conocidas
 export const sano = () => JSON.parse(readFileSync(aqui("muestras.json"), "utf8")).every(f => juzga(f) === 1);
 export async function revisa(servidor, clave, trae = fetch) {

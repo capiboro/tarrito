@@ -3,7 +3,7 @@
 (function (raiz) {
   const W = 343, H = 193, PISO = 116, RX = 53;   // unidades de juego; en pantalla (480x270) se multiplican por 1,4
   const BASURA = { platano: [10, 18, 15], lata: [25, 12, 18], pescado: [50, 25, 14], dorada: [100, 12, 18] };
-  const MEJORAS = { iman: 420, escudo: 0, grito: 45, muerto: 240 };
+  const MEJORAS = { iman: 420, escudo: 0, grito: 45, muerto: 240, doble: 600 }, SUELTAS = ["iman", "escudo", "grito", "muerto"];      // doble (puntos X2) solo se gana en las misiones; las SUELTAS aparecen en el camino
   // ataques de los villanos: w dibujo, a ancho que golpea, lo/hi alto que golpea sobre su base, v velocidad propia
   const TIROS = {
     rata: { w: 20, a: 13, lo: 1, hi: 15, v: 1.2 }, resorte: { w: 21, a: 13, lo: 2, hi: 18, v: 1.1 }, avion: { w: 26, a: 16, lo: 4, hi: 18, v: 1.1 },          // Don Raton
@@ -48,7 +48,13 @@
   }
   // modo sin fin: no hay meta; cada TRAMO metros sale un villano y al vencerlo cambia el cielo y todo se pone un poco mas dificil
   const TRAMO = 400, PREMIO = 500;
-  function sinfin(semilla, guia = false) { return Object.assign(nuevo(semilla, 0, null, 0, guia), { sinfin: true, ruta: Infinity, meta: Infinity, vencidos: 0, dif: 0, proxJefe: TRAMO * METRO, premio: null, cielo: 0, cambio: 0 }); }
+  // se puede partir con un premio de las misiones (uno por partida) y seguir una sola vez despues de perder: asi el ranking no depende de cuantas fichas se tengan
+  const AYUDAS = ["", "vida", "iman", "doble"];
+  function sinfin(semilla, guia = false, ayuda = "") {
+    const g = Object.assign(nuevo(semilla, 0, null, 0, guia), { sinfin: true, ruta: Infinity, meta: Infinity, vencidos: 0, dif: 0, proxJefe: TRAMO * METRO, premio: null, cielo: 0, cambio: 0, ayuda, continuo: false });
+    if (ayuda === "vida") g.vidas = 4; else if (ayuda) g.casillas[0] = ayuda; return g;
+  }
+  function continua(g) { if (!g.fin || !g.sinfin || g.continuo) return false; Object.assign(g, { fin: false, continuo: true, vidas: 1, invul: 150, racha: 0, soltado: false }); return true; }
   // ruta del dia: la fecha (20261227) decide metros, villanos y todo lo que aparece; es la misma para todos
   function delDia(fecha) { const r = azar(Math.imul(fecha, 2654435761)); return { largo: [0, 1, 2].map(k => 200 + k * 50 + Math.floor(r() * 4) * 50), semillas: [0, 1, 2].map(() => Math.floor(r() * 4294967296)) }; }
   const jefeDe = g => g.sinfin ? { cada: Math.max(92, 130 - g.vencidos * 6), alto: g.vencidos ? .85 : 1 } : JEFES[g.nivel];
@@ -57,7 +63,7 @@
     g.vencidos++; g.proxJefe += TRAMO * METRO; g.prox = 150;
     g.cielo = g.nivel; g.nivel = g.vencidos % 3; g.cambio = 120;
   }
-  const nivelDe = g => { if (g.sinfin) return g.dif; const n = NIVELES[g.nivel]; return n ? Math.min(n.hasta, n.desde + g.t) : g.t; };
+  const nivelDe = g => { if (g.sinfin) return g.dif; const n = NIVELES[g.nivel]; return n ? Math.min(n.hasta, n.desde + g.t * (g.nivel ? 1 : .5)) : g.t; };      // el primer nivel presenta cada peligro con mas calma
   const metros = g => g.sinfin ? Math.floor((g.mundo - g.pelea) / METRO) : Math.max(0, Math.ceil((g.meta - COLA - g.mundo) / METRO));
   function base(semilla) {
     return { r: azar(semilla), corre: 0, t: 0, mundo: 0, puntos: 0, vidas: 3, fin: false, vel: 0,
@@ -68,7 +74,7 @@
   }
   const multiplica = g => 1 + RACHAS.filter(n => g.racha >= n).length;
   // el camion cierra los tres niveles, cada vez lanzando mas seguido; de dia no lanza por arriba. La pelea dura hasta vencerlo
-  const JEFES = [{ cada: 130, alto: 1 }, { cada: 115, alto: .85 }, { cada: 100, alto: .8 }];
+  const JEFES = [{ cada: 190, alto: 1 }, { cada: 115, alto: .85 }, { cada: 100, alto: .8 }];
   const jefeEn = g => g.guia < 0 && (g.sinfin || JEFES[g.nivel]) ? COLA : -1;      // el villano sale cuando se acaba el recorrido
   const ritmo = g => 1.5 + Math.min(1, nivelDe(g) / 5400) * 0.8 + (g.sinfin ? Math.min(.2, Math.max(0, g.vencidos - 5) * .04) : 0);      // llega al maximo a los 90 s
   const cajaRobot = g => g.agachado ? [RX - 11, PISO - 25, 22, 25] : [RX - 10, PISO - g.y - 43, 20, 42];
@@ -186,13 +192,24 @@
       if (c.aire >= 2 * b.t) { c.pose = "cae"; c.alza = 0; c.vx = -PROPIA[c.tipo]; }
     }
   }
+  // aire de sobra al partir: mas separacion entre peligros, que se va achicando a lo largo del primer nivel (y del primer tramo sin fin)
+  const holgura = g => (g.sinfin ? g.vencidos : g.nivel) ? 0 : Math.max(90, 170 - g.t / 50);
+  // jugadas encadenadas desde el segundo nivel: el siguiente llega un rato fijo despues del anterior, nunca antes de alcanzar a responder
+  const COMBOS = [["neumatico0", "paloma1"], ["paloma1", "neumatico0"], ["neumatico0", "neumatico0"], ["paloma1", "perro0"], ["perro0", "paloma1"], ["neumatico0", "paloma1", "neumatico0"], ["paloma1", "neumatico0", "paloma1"]];
+  const comboDe = g => { const n = g.sinfin ? Math.min(2, g.vencidos) : g.nivel; return n < 1 ? null : { chance: [0, .14, .2][n], cuantos: n === 1 ? 5 : 7, pausa: [0, 66, 58][n] }; };
+  function encadena(g, falta) {
+    const s = g.sigue; if (!s) return; if (g.jefe && !g.jefe.fuera && !g.jefe.sale || falta < LIBRE) { g.sigue = null; return; }
+    const tipo = s.l[0].slice(0, -1), carril = +s.l[0].at(-1), w = tipo === "neumatico" ? 21 : tipo === "perro" ? 46 : 30, tarda = llegada(g, { x: W + 6, w, clase: "peligro", tipo, carril });
+    if (g.t + tarda < s.llega) return; const c = crear(g, tipo, carril); if (junto(g, c) && s.topes++ < 8) { g.cosas.pop(); return; }
+    s.l.shift(); s.llega = g.t + tarda + s.pausa; s.topes = 0; if (!s.l.length) { g.sigue = null; g.prox = 120 + g.r() * 50; } else g.prox = 999;
+  }
   function basura(g) {
     const k = g.r(), q = g.r(), tipo = k < .4 ? "platano" : k < .75 ? "lata" : k < .94 ? "pescado" : "dorada";
     const [p, w, h] = BASURA[tipo], carril = tipo === "platano" ? 0 : tipo === "lata" ? (q < .5 ? 0 : 1) : tipo === "pescado" ? (q < .3 ? 1 : 2) : 2;
     g.cosas.push({ tipo, carril, clase: "basura", p, w, h, x: W + 6, y: PISO - h - [0, 27, 60][carril], vx: 0, fase: g.r() * 6 });
   }
   function mejora(g) {
-    const ks = Object.keys(MEJORAS), tipo = ks[Math.floor(g.r() * ks.length)];
+    const tipo = SUELTAS[Math.floor(g.r() * SUELTAS.length)];
     g.cosas.push({ tipo, carril: 1, clase: "mejora", w: 18, h: 18, x: W + 6, y: PISO - 46, vx: 0, fase: 0 });
   }
   function avisar(g, x, y, txt) { g.avisos.push({ x, y, txt, t: 50 }); }
@@ -202,7 +219,7 @@
     const t = g.casillas[i]; if (!t || g.etapa !== "corre" || (t === "grito" ? g.gritoT : g.poder || g.meta - g.mundo < FRENO + 120)) { g.eventos.push("nada"); return; }
     g.casillas[i] = null; g.eventos.push(t === "grito" ? "grito" : "usa");
     if (t === "grito") { g.gritoT = MEJORAS.grito; return; }
-    g.poder = t; g.poderT = MEJORAS[t]; if (t !== "iman") g.invul = Math.max(g.invul, 35);
+    g.poder = t; g.poderT = MEJORAS[t]; if (t !== "iman" && t !== "doble") g.invul = Math.max(g.invul, 35);
   }
   // ordenes: {salto, abajo, usa} ; usa = casilla 1 o 2 = teclas apretadas en este paso
   function paso(g, o) {
@@ -242,7 +259,9 @@
     if (g.etapa === "corre" && !g.jefe && falta <= zonaJefe) { g.jefe = { t: 0, x: W + 12, vx: 0, boca: 0, va: null, tiro: null, lanza: 999, fase: "entra", dice: 0, frase: Math.floor(g.r() * 3), carga: 0, tapados: [false, false, false], cubo: null, golpe: 0 }; g.eventos.push("jefe"); }
     else if (hayJefe) camion(g);
     if (g.guia >= 0) { if (g.prox <= 0 && !g.guiaC) g.guiaC = crear(g, g.guia ? "paloma" : "neumatico", g.guia ? 1 : 0); }
-    else if (g.prox <= 0 && (!hayJefe || g.jefe && g.jefe.sale) && falta > Math.max(LIBRE, zonaJefe + 310)) { const c = peligro(g); if (junto(g, c) && g.topes++ < 8) { g.cosas.pop(); g.prox = 6; } else { g.topes = 0; g.prox = (c.tipo === "gato" ? 135 : 112) + g.r() * 70 - Math.min(18, nivelDe(g) / 300); } }
+    else if (g.sigue) encadena(g, falta);
+    else if (g.prox <= 0 && (!hayJefe || g.jefe && g.jefe.sale) && falta > Math.max(LIBRE, zonaJefe + 310) + 420 && comboDe(g) && g.r() < comboDe(g).chance) { const k = comboDe(g); g.sigue = { l: [...COMBOS[Math.floor(g.r() * k.cuantos)]], llega: 0, pausa: k.pausa, topes: 0 }; g.combos = (g.combos || 0) + 1; }
+    else if (g.prox <= 0 && (!hayJefe || g.jefe && g.jefe.sale) && falta > Math.max(LIBRE, zonaJefe + 310)) { const c = peligro(g); if (junto(g, c) && g.topes++ < 8) { g.cosas.pop(); g.prox = 6; } else { g.topes = 0; g.prox = (c.tipo === "gato" ? 135 : 112) + g.r() * 70 - Math.min(18, nivelDe(g) / 300) + (holgura(g) || 20); } }
     if (g.proxBasura <= 0 && falta > LIBRE - 90 && !(g.jefe && g.jefe.fase) && !(!g.jefe && zonaJefe > 0 && falta < zonaJefe + 310)) {      // antes de que entre el villano se despeja la pantalla
       basura(g); g.proxBasura = 38 + g.r() * 45;
       const c = g.cosas[g.cosas.length - 1]; if (hayJefe && g.jefe && !g.jefe.sale) c.x = g.jefe.x; if (junto(g, c)) { g.cosas.pop(); g.proxBasura = 12; } }
@@ -258,7 +277,7 @@
         if (lleno && !c.visto && c.x < RX + 14) { c.visto = true; avisar(g, c.x, c.y - 4, "LLENO"); }
         if (!lleno && !g.agachado && choca([yo[0] - 4, yo[1] - 3, yo[2] + 8, yo[3] + 3], [c.x, c.y, c.w, c.h])) {
           c.muerta = true; g.traga = 14;
-          if (c.clase === "basura") { const antes = multiplica(g); g.racha++; const m = multiplica(g); g.puntos += c.p * m; g.bolsa[c.tipo]++; if (g.jefe && g.jefe.tapados && !g.jefe.fase && !g.jefe.sale) g.jefe.carga++; avisar(g, c.x, c.y - 4, "+" + c.p * m); g.eventos.push(m > antes ? "racha" : "traga"); }
+          if (c.clase === "basura") { const antes = multiplica(g); g.racha++; const nivel = multiplica(g), m = nivel * (g.poder === "doble" ? 2 : 1); g.puntos += c.p * m; g.bolsa[c.tipo]++; if (g.jefe && g.jefe.tapados && !g.jefe.fase && !g.jefe.sale) g.jefe.carga++; avisar(g, c.x, c.y - 4, "+" + c.p * m); g.eventos.push(nivel > antes ? "racha" : "traga"); }
           else { g.eventos.push("mejora"); if (c.tipo === "escudo") g.escudo = true; else g.casillas[g.casillas.indexOf(null)] = c.tipo; }
         }
       } else if (!c.huye && !g.invul && !(g.poder === "muerto" && ANIMALES.includes(c.tipo)) && g.guia < 0 && choca(yo, cajaCosa(c))) {
@@ -277,7 +296,7 @@
     const cerca = (l, d) => g.cosas.some(c => c.clase === "peligro" && l.includes(c.tipo) && !c.huye && c.x > RX + 20 && c.x < RX + d), animales = ANIMALES;
     for (const i of [0, 1]) {
       const t = g.casillas[i]; if (!t || g.usaAntes || (t !== "grito" && (g.poder || !g.suelo || g.meta - g.mundo < FRENO + 400))) continue;
-      if (t === "grito" ? !g.gritoT && g.poder !== "muerto" && cerca(animales, 110) : t === "muerto" ? !g.gritoT && cerca(animales, 90) : t === "iman" ? g.cosas.some(c => c.clase === "basura" && c.x > RX + 40) : cerca([...animales, "neumatico", "bolsa", ...Object.keys(TIROS)], 100)) return i + 1;
+      if (t === "grito" ? !g.gritoT && g.poder !== "muerto" && cerca(animales, 110) : t === "muerto" ? !g.gritoT && cerca(animales, 90) : t === "doble" ? g.cosas.some(c => c.clase === "basura" && c.x < RX + 120) : t === "iman" ? g.cosas.some(c => c.clase === "basura" && c.x > RX + 40) : cerca([...animales, "neumatico", "bolsa", ...Object.keys(TIROS)], 100)) return i + 1;
     }
     return 0;
   }
@@ -304,5 +323,5 @@
     };
   }
   const perfecta = g => g.limpio && !g.golpeado;                                    // toda la ruta desde el primer nivel sin un golpe
-  raiz.Reglas = { delDia, DERROTAS, HUIDA, VIAJE, LANZA, LLENA, COLA, JX, CANON, HABLA, sinfin, TRAMO, perfecta, VILLANOS, TIROS, ANIMALES, AVISA, BONO, RACHAS, multiplica, NIVELES, METRO, metros, W, H, PISO, RX, MEJORAS, nuevo, paso, piloto, crear, cajaRobot, cajaCosa };
+  raiz.Reglas = { AYUDAS, continua, delDia, DERROTAS, HUIDA, VIAJE, LANZA, LLENA, COLA, JX, CANON, HABLA, sinfin, TRAMO, perfecta, VILLANOS, TIROS, ANIMALES, AVISA, BONO, RACHAS, multiplica, NIVELES, METRO, metros, W, H, PISO, RX, MEJORAS, nuevo, paso, piloto, crear, cajaRobot, cajaCosa };
 })(typeof module !== "undefined" ? module.exports : window);

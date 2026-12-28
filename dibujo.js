@@ -10,7 +10,7 @@ function medida() { grande(!VISTAS[modo]); if (lienzo.width !== W) { lienzo.widt
 const NOMBRES = ["robot_espia", "robot_cerrado", "vida12", "vida14", "platano", "lata", "pescado", "dorada", "iman", "escudo", "grito", "muerto", "flor", "robot", "robot_cuerpo", "robot_tapa", "casa", "titulo", ...["raton", "mosca", "bolsa", "esmog"].flatMap(v => ["vil_" + v + 1, "vil_" + v + 2, "vil_" + v + 3, "cam_" + v, "cam_" + v + "_r", "nave_" + v + 1, "nave_" + v + 2]), "rata1", "rata2", "resorte1", "resorte2", "avion1", "avion2", "papel1", "papel2", "papel3", "panal1", "panal2", "monton", "bolsita1", "bolsita2", "gigante", "nube1", "nube2", "nube3", "columna", "bolsa1", "bolsa2", "humo", ...["iman", "grito", "muerto"].map(n => "mini_" + n), ...["robot", "mapache", "tlacuache"].flatMap(p => [p + "_lanza1", p + "_lanza2"]), "giro", "robot_feliz3", "robot_salto", ...["mapache", "tlacuache"].flatMap(p => ["quieto", "c1", "c2", "c3", "c4", "c5", "c6", "baja1", "baja2", "salta", "golpe", "muerto", "feliz"].map(n => p + "_" + n)), "reciclaje", ...["dia", "tarde", "noche"].flatMap(h => ["cielo", "ciudad", "cerros", "suelo", "cielog", "tierra"].map(c => "fondo_" + c + "_" + h)), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => "neumatico" + i),
   ...[1, 2, 3, 4].flatMap(i => ["perro" + i, "vuela" + i]), ...[1, 2, 3, 4, 5, 6, 7].map(i => "calico" + i), "acecha2", "acecha3", ...[1, 2, 3, 4, 5, 6].flatMap(i => ["cuerpo", "tapa", "dolor"].map(p => "corre" + i + "_" + p))];
 /* imagenes ["robot_espia","robot_cerrado","vida12","vida14","platano","lata","pescado","dorada","iman","escudo","grito","muerto","flor","robot","robot_cuerpo","robot_tapa","casa","titulo","vil_raton1","vil_raton2","vil_raton3","cam_raton","cam_raton_r","nave_raton1","nave_raton2","vil_mosca1","vil_mosca2","vil_mosca3","cam_mosca","cam_mosca_r","nave_mosca1","nave_mosca2","vil_bolsa1","vil_bolsa2","vil_bolsa3","cam_bolsa","cam_bolsa_r","nave_bolsa1","nave_bolsa2","vil_esmog1","vil_esmog2","vil_esmog3","cam_esmog","cam_esmog_r","nave_esmog1","nave_esmog2","rata1","rata2","resorte1","resorte2","avion1","avion2","papel1","papel2","papel3","panal1","panal2","monton","bolsita1","bolsita2","gigante","nube1","nube2","nube3","columna","bolsa1","bolsa2","humo","mini_iman","mini_grito","mini_muerto","robot_lanza1","robot_lanza2","mapache_lanza1","mapache_lanza2","tlacuache_lanza1","tlacuache_lanza2","giro","robot_feliz3","robot_salto","mapache_quieto","mapache_c1","mapache_c2","mapache_c3","mapache_c4","mapache_c5","mapache_c6","mapache_baja1","mapache_baja2","mapache_salta","mapache_golpe","mapache_muerto","mapache_feliz","tlacuache_quieto","tlacuache_c1","tlacuache_c2","tlacuache_c3","tlacuache_c4","tlacuache_c5","tlacuache_c6","tlacuache_baja1","tlacuache_baja2","tlacuache_salta","tlacuache_golpe","tlacuache_muerto","tlacuache_feliz","reciclaje","fondo_cielo_dia","fondo_ciudad_dia","fondo_cerros_dia","fondo_suelo_dia","fondo_cielog_dia","fondo_tierra_dia","fondo_cielo_tarde","fondo_ciudad_tarde","fondo_cerros_tarde","fondo_suelo_tarde","fondo_cielog_tarde","fondo_tierra_tarde","fondo_cielo_noche","fondo_ciudad_noche","fondo_cerros_noche","fondo_suelo_noche","fondo_cielog_noche","fondo_tierra_noche","neumatico0","neumatico1","neumatico2","neumatico3","neumatico4","neumatico5","neumatico6","neumatico7","perro1","vuela1","perro2","vuela2","perro3","vuela3","perro4","vuela4","calico1","calico2","calico3","calico4","calico5","calico6","calico7","acecha2","acecha3","corre1_cuerpo","corre1_tapa","corre1_dolor","corre2_cuerpo","corre2_tapa","corre2_dolor","corre3_cuerpo","corre3_tapa","corre3_dolor","corre4_cuerpo","corre4_tapa","corre4_dolor","corre5_cuerpo","corre5_tapa","corre5_dolor","corre6_cuerpo","corre6_tapa","corre6_dolor"] */
-const EDICION = "10";                               // sube en cada publicacion, igual que version.txt y los ?v= de index.html
+const EDICION = "11";                               // sube en cada publicacion, igual que version.txt y los ?v= de index.html
 const I = {};
 const caja = (c, a, b, w, h, k) => { (k || x).fillStyle = c; (k || x).fillRect(Math.round(a), Math.round(b), w, h); };
 // tv=1: 16:9 corrido a la derecha, porque el marco tapa el borde izquierdo. tv=alto: solo 202 px de ancho, para una pantalla casi cuadrada
@@ -241,15 +241,42 @@ function casillas(g) {
     x.globalAlpha = 1; if (t && !tactil && modo === "juega") letrero(i + 1, i ? a + w + 5 : a - 4, b + 9, 1, CREMA);
   });
 }
+// ambiente: hojas y papeles en la tarde; lluvia y luces de la ciudad en la noche. Va entre el fondo y los personajes, para no tapar peligros
+let luces = null;
+function buscaLuces() {                             // puntos sobre los edificios lejanos, siempre los mismos
+  luces = []; try {
+    const s = I.fondo_ciudad_noche, c = document.createElement("canvas"); c.width = s.width; c.height = s.height; const k = c.getContext("2d"); k.drawImage(s, 0, 0);
+    const d = k.getImageData(0, 0, c.width, c.height).data, hay = (a, b) => d[(b * c.width + a) * 4 + 3] > 200; let z = 7; const dado = () => z = z * 16807 % 2147483647;
+    for (let n = 0; n < 4000 && luces.length < 34; n++) { const a = 3 + dado() % (c.width - 6), b = 4 + dado() % Math.floor(c.height * .62); if (hay(a, b) && hay(a - 2, b) && hay(a + 2, b) && hay(a, b - 3) && hay(a, b + 3) && !luces.some(l => Math.abs(l[0] - a) < 9 && Math.abs(l[1] - b) < 7)) luces.push([a, b, z % 600, z % 3]); }
+  } catch { }
+}
+function ambiente(h, m, t, f = 1) {                 // f: cuanto se ve, para el cambio de cielo del sin fin
+  const L = W + CORRE, da = (n, l) => ((n % l) + l) % l;
+  if (h === "tarde") {
+    x.globalAlpha = f;
+    for (let i = 0; i < 13; i++) {
+      const v = .7 + (i * 37 % 10) / 12, a = W + 30 - da(t * v * 1.5 + m * K * .7 + i * 97, L + 60), b = 52 + i * 53 % 150 + Math.sin(t / 26 + i * 1.7) * 13, q = Math.floor(t / 9 + i) % 4, e = i % 4 ? 1.2 : 1.76;
+      if (i % 3 === 2) { const w = [7, 6, 3, 6][q] * e, l = [5, 6, 7, 4][q] * e; caja("#7a5a6a", a, b + 1, w, l); caja("#fff0d8", a, b, w, l); caja("#c8a8a0", a + 1, b + 2, [4, 3, 1, 3][q] * e, 1); }
+      else { const c = i % 3 ? "#ffb03a" : "#e0602a", o = i % 3 ? "#a8541c" : "#7a2418"; caja(o, a - 1, b, [12, 9, 5, 9][q], [5, 8, 10, 8][q]); caja(o, a + 1, b - 1, [8, 5, 1, 5][q], [7, 10, 12, 10][q]); caja(c, a + 1, b, [8, 5, 2, 5][q], [4, 6, 8, 6][q]); caja(o, a + [11, 8, 2, -3][q], b + [2, 8, 11, 8][q], 3, 2); }
+    }
+  } else if (h === "noche") {
+    if (!luces) buscaLuces(); const w = I.fondo_ciudad_noche.width, d = Math.floor(m * .1 * K % w), y = PISO - 92;
+    for (const [a, b, p, c] of luces) { if ((t + p) % 600 < 40) continue; for (let o = -d - (CORRE ? w : 0); o < W; o += w) { const q = a + o; if (q < -CORRE - 4 || q > W) continue; x.globalAlpha = .22 * f; caja("#ffc850", q - 2, y + b - 2, 6, 6); x.globalAlpha = f; caja(c ? "#ffd870" : "#ff9c4a", q, y + b, 2, 2); } }
+    for (let i = 0; i < 70; i++) { const l = i % 3, b = (t * [4.2, 5.4, 6.8][l] + i * 71) % (PISO + 30) - 20, a = da(i * 83 - t * (1.1 + l * .4) - m * K * [.2, .4, .7][l], L + 40) - 10 - CORRE; x.globalAlpha = [.28, .38, .5][l] * f; for (let j = 0; j < [5, 8, 11][l]; j += 2) caja("#a8c0f0", a - j * .28, b + j, 1, 2); }
+    x.globalAlpha = .55 * f;
+    for (let i = 0; i < 16; i++) { const p = (t + i * 13) % 26, a = da(i * 67 + Math.floor((t + i * 13) / 26) * 41 - m * K, L) - CORRE, b = PISO + 3 + i % 4 * 6; if (p < 9) { caja("#c0d4ff", a - p / 2, b, 2, 1); caja("#c0d4ff", a + p / 2 + 1, b, 2, 1); if (p < 4) caja("#c0d4ff", a + 1, b - 2, 1, 2); } }
+  }
+  x.globalAlpha = 1;
+}
 function pintar(g) {
   const cielo = n => NIVELES[n].nombre.toLowerCase();
-  if (g.cambio) { paisaje(cielo(g.cielo), g.mundo); x.globalAlpha = 1 - g.cambio / 120; }
-  paisaje(g.nivel < 0 ? "tarde" : cielo(g.nivel), g.mundo); x.globalAlpha = 1;
+  if (g.cambio) { paisaje(cielo(g.cielo), g.mundo); ambiente(cielo(g.cielo), g.mundo, g.t, g.cambio / 120); x.globalAlpha = 1 - g.cambio / 120; }
+  const ahora = g.nivel < 0 ? "tarde" : cielo(g.nivel); paisaje(ahora, g.mundo); x.globalAlpha = 1; ambiente(ahora, g.mundo, g.t, 1 - (g.cambio || 0) / 120);
   if (g.nivel >= 0) { const c = RX - 100 - g.mundo * K, m = metaX(g); if (c > -I.casa.width) edificio(I.casa, c); if (m < W) recicladora(m, g); }
   if (TV) texto(String(g.puntos).padStart(5, "0"), ALTO ? 114 : 129, ALTO ? 48 : 19, ALTO ? 3 : 4, "#fff4c4"); else texto(String(g.puntos).padStart(5, "0"), 14, 12, 3, "#fff4c4");
   if (!TV && g.nivel >= 0) {                      // multiplicador por juntar basura sin golpes
-    const m = Reglas.multiplica(g), R = Reglas.RACHAS, d = R[m - 2] || 0, h = R[m - 1], c = ["#d0b0d0", "#96ff8c", "#ffd83c", "#ff9c4a"][m - 1];
-    letrero("X" + m, 25, 33, 2, c); caja("#160c1c", 41, 36, 38, 8); caja(c, 42, 37, h ? Math.round(36 * (g.racha - d) / (h - d)) : 36, 6);
+    const m = Reglas.multiplica(g), doble = g.poder === "doble" ? 2 : 1, R = Reglas.RACHAS, d = R[m - 2] || 0, h = R[m - 1], c = ["#d0b0d0", "#96ff8c", "#ffd83c", "#ff9c4a"][m - 1];
+    letrero("X" + m * doble, 25, 33, 2, doble > 1 && g.t % 20 < 10 ? CREMA : c); caja("#160c1c", 41, 36, 38, 8); caja(c, 42, 37, h ? Math.round(36 * (g.racha - d) / (h - d)) : 36, 6);
   }
   if (modo === "juega" && !g.fin) { caja("#160c1c", 356, 9, 21, 21); caja("#fff4c4", 361, 13, 4, 13); caja("#fff4c4", 368, 13, 4, 13); }
   if (g.nivel >= 0 && !TV) {                       // recorrido: de la casa al punto de reciclaje
@@ -265,8 +292,8 @@ function pintar(g) {
   for (const t of trozos) x.drawImage(t.s, Math.round(t.x), Math.round(t.y));
   if (chispa) x.drawImage(I.humo, RX + 8, py(Reglas.PISO - g.y) - 38);
   for (const a of g.avisos) if (TV) texto(a.txt, a.x * K, py(a.y), 4, "#96ff8c"); else letrero(a.txt, a.x * K + 34, py(a.y) - 10, 2, a.txt === "LLENO" ? "#ff8a7a" : +a.txt >= 100 ? "#ffd83c" : "#96ff8c");
-  const [vx, vp, vw, vh] = ALTO ? [189, 20, 14, 16] : TV ? [262, 22, 14, 16] : [400, 22, 14, 16];      // en el televisor todo va mas grande y hacia el centro
-  for (let i = 0; i < 3; i++) { x.globalAlpha = i < g.vidas ? 1 : .25; x.drawImage(I["vida" + vw], vx + i * vp, ALTO ? 46 : TV ? 18 : 11); x.globalAlpha = 1; }
+  const [vx, vp, vw, vh] = ALTO ? [189, 20, 14, 16] : TV ? [262, 22, 14, 16] : g.ayuda === "vida" ? [394, 20, 14, 16] : [400, 22, 14, 16];      // en el televisor todo va mas grande y hacia el centro
+  for (let i = 0; i < (!TV && g.ayuda === "vida" ? 4 : 3); i++) { x.globalAlpha = i < g.vidas ? 1 : .25; x.drawImage(I["vida" + vw], vx + i * vp, ALTO ? 46 : TV ? 18 : 11); x.globalAlpha = 1; }
   if (g.poder && MEJORAS[g.poder]) { const l = vp * 2 + vw, y = (ALTO ? 49 : TV ? 21 : 15) + vh; caja("#160c1c", vx, y, l, 5); caja(g.poder === "muerto" ? "#ff5a5a" : "#de76ec", vx + 1, y + 1, Math.round((l - 2) * g.poderT / MEJORAS[g.poder]), 3); }
 }
 
@@ -295,7 +322,7 @@ const CANCIONES = {
 };
 const TONO = { C: 0, "C#": 1, D: 2, "D#": 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8, A: 9, "A#": 10, Bb: 10, B: 11 }, herz = m => 440 * 2 ** ((m - 69) / 12);
 let suena = null, banda = null, paso8 = 0, sigueNota = 0, ruido;
-const cual = () => { if (TV || !conMusica || modo === "demo" || modo === "pausa" || modo === "fin") return null; if (modo !== "juega") return "menu"; if (g.fin || g.listo || vuelve) return null; return g.jefe && !g.jefe.fuera && !g.jefe.gana ? "jefe" : NIVELES[g.nivel].nombre.toLowerCase(); };
+const cual = () => { if (TV || !conMusica || modo === "demo" || modo === "pausa" || modo === "fin" || modo === "continuar") return null; if (modo !== "juega") return "menu"; if (g.fin || g.listo || vuelve) return null; return g.jefe && !g.jefe.fuera && !g.jefe.gana ? "jefe" : NIVELES[g.nivel].nombre.toLowerCase(); };
 function musica() {
   if (!audio || audio.state !== "running") return; const t = audio.currentTime, q = cual();
   if (q !== suena) { if (banda) { banda.gain.cancelScheduledValues(t); banda.gain.setTargetAtTime(0, t, .04); } suena = q; paso8 = 0; sigueNota = t + .06; if (q) { banda = audio.createGain(); banda.connect(maestro()); } }
@@ -325,19 +352,22 @@ personaje = (usables().find(p => p.id === lee("tarrito_personaje", "tarrito")) |
 function elige(id) { personaje = id; guarda("tarrito_personaje", id); }
 // tras START se elige modo y personaje: filas 0 modo, 1 personaje, 2 botones. Parte en JUGAR y recuerda lo ultimo
 let filaSel = 2, botonSel = 1, avisoSel = 0, tipo = lee("tarrito_modo", "RUTA"); if (!["RUTA", "SIN FIN", "RUTA DEL DIA"].includes(tipo)) tipo = "RUTA";
-const TIPOS = ["RUTA", "RUTA DEL DIA", "SIN FIN"], ponModo = v => { tipo = v; guarda("tarrito_modo", v); reloj = 0; pip(440, 520, .05); }, juega = () => empezar("juega", 0, undefined, tipo);
+const TIPOS = ["RUTA", "RUTA DEL DIA", "SIN FIN"], ponModo = v => { tipo = v; guarda("tarrito_modo", v); reloj = 0; pip(440, 520, .05); }, juega = () => tipo === "RUTA" ? empezar("juega") : irIntentos();
 function irSeleccion() { modo = "seleccion"; filaSel = 2; botonSel = 1; avisoSel = 0; reloj = 0; traer(); pip(440, 880, .1); }
 function siluetaDe(p) {                             // los que faltan se ven como sombra
   const n = "sombra_" + p.id; if (hechos[n]) return hechos[n]; const s = I[p.id === "dorado" ? "robot" : p.id + "_quieto"], c = document.createElement("canvas"); c.width = s.width; c.height = s.height;
   const k = c.getContext("2d"); k.drawImage(s, 0, 0); k.globalCompositeOperation = "source-in"; k.fillStyle = "#4a3458"; k.fillRect(0, 0, c.width, c.height); return hechos[n] = c;
 }
+function pestañas() {                               // los tres modos, arriba en las dos pantallas antes de jugar
+  const r = rutaDe(largo), cuadro = (a, b, w, h, si, foco) => { caja("#160c1c", a, b, w, h); caja(si ? (foco && !parpadea() ? CREMA : VERDE) : "#6a5478", a + 1, b + 1, w - 2, h - 2); caja(si ? "#5a2068" : "#22142c", a + 3, b + 3, w - 6, h - 6); };
+  [["RUTA", "PARA PRACTICAR", "RUTA"], ["DEL DIA", "SOLO HOY " + fecha(), DIA], [SINFIN, "SIN META", SINFIN]].forEach(([n, d, v], i) => {
+    const a = 12 + i * 100, si = v === tipo; cuadro(a, 24, 96, 33, si, modo === "seleccion" && filaSel === 0); letrero(n, a + 49, 29, 2, si ? CREMA : "#b894b8"); letrero(d, a + 48, 46, 1, si ? VERDE : "#8a6e94");
+    zona(a, 22, 96, 37, () => { filaSel = 0; if (v !== tipo) modo = "seleccion"; ponModo(v); });
+  }); return cuadro;
+}
 function seleccion() {
   paisaje("tarde", 200); velo(.72); letrero("ELIGE TU JUEGO", W / 2, 5, 2, TURQ); if (avisoSel) avisoSel--;
-  const r = rutaDe(largo), cuadro = (a, b, w, h, si, foco) => { caja("#160c1c", a, b, w, h); caja(si ? (foco && !parpadea() ? CREMA : VERDE) : "#6a5478", a + 1, b + 1, w - 2, h - 2); caja(si ? "#5a2068" : "#22142c", a + 3, b + 3, w - 6, h - 6); };
-  [["RUTA", r === "PROPIA" ? "A TU MEDIDA" : r, "RUTA"], ["DEL DIA", "SOLO HOY " + fecha(), DIA], [SINFIN, "SIN META", SINFIN]].forEach(([n, d, v], i) => {
-    const a = 12 + i * 100, si = v === tipo; cuadro(a, 24, 96, 33, si, filaSel === 0); letrero(n, a + 49, 29, 2, si ? CREMA : "#b894b8"); letrero(d, a + 48, 46, 1, si ? VERDE : "#8a6e94");
-    zona(a, 22, 96, 37, () => { filaSel = 0; ponModo(v); });
-  });
+  const cuadro = pestañas();
   PERSONAJES.forEach((p, i) => {
     const a = 12 + i * 75, si = p.id === personaje, abierto = usables().includes(p), robot = !p.id.match(/mapache|tlacuache/); cuadro(a, 61, 71, 86, si, filaSel === 1);
     const s = !abierto ? siluetaDe(p) : robot ? (p.id === "dorado" ? dora("robot") : I.robot) : I[p.id + "_quieto"], salta = si && filaSel === 1 ? Math.floor(reloj / 16) % 2 : 0;
@@ -359,14 +389,14 @@ let largo = lee("tarrito_ruta", RUTAS.NORMAL); if (!Array.isArray(largo) || larg
 const rutaDe = l => NOMBRE_RUTA.find(r => RUTAS[r].every((m, i) => m === l[i])) || "PROPIA";
 
 // ---------- tabla de puntajes: la del PC si el juego se abrio por la red; si no, la de este equipo
-let tabla = lee("tarrito_tabla2", {}), mira = "NORMAL", nuevoPuesto = -1, letras = [...lee("tarrito_letras", "AAA")], cursor = 0, enRed = location.protocol === "http:";
+let tabla = lee("tarrito_tabla11", {}), mira = "NORMAL", nuevoPuesto = -1, letras = [...lee("tarrito_letras", "AAA")], cursor = 0, enRed = location.protocol === "http:";
 const SINFIN = "SIN FIN", DIA = "RUTA DEL DIA", TABLAS = [...NOMBRE_RUTA, DIA, SINFIN], rutaHoy = () => g && g.sinfin ? SINFIN : g && g.dia ? DIA : rutaDe(largo);
 // la fecha del equipo, como numero: 20261227
 const hoy = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }, fecha = (n = hoy()) => String(n % 100).padStart(2, "0") + "-" + String(Math.floor(n / 100) % 100).padStart(2, "0");
 const filas = r => r === DIA ? (tabla[r] || []).filter(f => f.d === hoy()) : tabla[r] || [],      // la del dia parte de cero cada mañana
   puesto = (r, p) => { const i = filas(r).findIndex(f => p > f.p); return i < 0 ? filas(r).length : i; };
-const entra = () => p0() > 0 && rutaHoy() !== "PROPIA" && (!g.dia || g.dia === hoy()) && (puesto(rutaHoy(), p0()) < LISTA || !!SERVIDOR && !!g.dia && (rechazo || !conoce())), p0 = () => g ? g.puntos : 0;
-async function traer() { traeMundo(); if (!enRed) return; try { const r = await fetch("puntajes", { cache: "no-store" }); if (r.ok) tabla = await r.json(); } catch { } }
+const entra = () => p0() > 0 && rutaHoy() !== "PROPIA" && (!g.dia || g.dia === hoy()) && (puesto(rutaHoy(), p0()) < LISTA || !!SERVIDOR && !!(g.dia || g.sinfin) && (rechazo || !conoce())), p0 = () => g ? g.puntos : 0;
+async function traer() { MUNDIALES.forEach(r => traeMundo(r)); if (!enRed) return; try { const r = await fetch("puntajes", { cache: "no-store" }); if (r.ok) tabla = await r.json(); } catch { } }
 async function anotar() {
   const ruta = rutaHoy(), f = { n: letras.join(""), p: g.puntos, ...(g.sinfin && { m: Reglas.metros(g) }), ...(g.dia && { d: g.dia }) }, i = puesto(ruta, f.p); mira = ruta; nuevoPuesto = i;
   tabla = { ...tabla, [ruta]: [...filas(ruta).slice(0, i), f, ...filas(ruta).slice(i)].slice(0, LISTA) }; guarda("tarrito_letras", f.n);
@@ -374,30 +404,31 @@ async function anotar() {
     const r = await fetch("puntajes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ruta, ...f }) });
     if (r.ok) { const d = await r.json(); tabla = d.tabla; nuevoPuesto = d.puesto; return; }
   } catch { }
-  guarda("tarrito_tabla2", tabla);                   // sin red queda guardado solo en este equipo
+  guarda("tarrito_tabla11", tabla);                   // sin red queda guardado solo en este equipo
 }
-// ---------- tabla mundial de la ruta del dia. mundo: { dia, hoy: [{n, p}], total, yo: {i, p}, ayer: {n, p} }; null = sin conexion
+// ---------- tablas mundiales: ruta del dia y sin fin (Ruta es para practicar). Cada una: { dia, hoy: [{n, p}], total, yo: {i, p}, ayer: {n, p} }; sin conexion no hay
 const SERVIDOR = location.protocol === "http:" && /^\d{1,4}$/.test(Q.get("servidor")) ? +Q.get("servidor") ? "http://" + location.hostname + ":" + Q.get("servidor") : "" : "https://tarrito.clubdelbasurero.workers.dev";      // ?servidor=8093 : el de prueba en este PC; ?servidor=0 : sin tabla mundial (solo en la red de la casa)
-let mundo = null, buscando = 0, rechazo = false, subido = "", traidoA = 0;
+const MUNDIALES = [DIA, SINFIN], PORSUBIR = { [DIA]: "tarrito_porsubir", [SINFIN]: "tarrito_porsubir_sf" }, numero = r => r === SINFIN ? 1 : hoy();      // el servidor guarda el sin fin como dia 1
+const mundos = {}, traidoA = {}; let buscando = 0, rechazo = false, subido = "";
 const quienSoy = () => { let i = lee("tarrito_id", ""); if (!/^[0-9a-f]{32}$/.test(i)) guarda("tarrito_id", i = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("")); return i; };      // numero al azar, no dice quien es
-const global = () => (SERVIDOR || FOTO) && mundo && mundo.dia === hoy() ? mundo : null;
+const global = (r = rutaHoy()) => (SERVIDOR || FOTO) && mundos[r] && mundos[r].dia === numero(r) ? mundos[r] : null;
 async function habla(ruta, cuerpo) { buscando++; try { return await fetch(SERVIDOR + ruta, { cache: "no-store", signal: AbortSignal.timeout(8000), ...(cuerpo && { method: "POST", body: JSON.stringify(cuerpo) }) }); } catch { return null; } finally { buscando--; } }
-async function traeMundo(p = 0) {                    // p: puntaje aun sin mandar, para saber que puesto tendria
-  if (!SERVIDOR || TV || !p && global() && Date.now() - traidoA < 20000) return;
-  if (!p && lee("tarrito_porsubir", null)) return subir();
-  const r = await habla("/tabla?dia=" + hoy() + "&id=" + quienSoy() + (p ? "&p=" + p : "")); mundo = r && r.ok ? await r.json() : null; traidoA = Date.now();
+async function traeMundo(r, p = 0) {                 // p: puntaje aun sin mandar, para saber que puesto tendria
+  if (!SERVIDOR || TV || !p && global(r) && Date.now() - traidoA[r] < 20000) return;
+  if (!p && lee(PORSUBIR[r], null)) return subir(r);
+  const q = await habla("/tabla?dia=" + numero(r) + "&id=" + quienSoy() + (p ? "&p=" + p : "")); mundos[r] = q && q.ok ? await q.json() : null; traidoA[r] = Date.now();
 }
-// manda el mejor puntaje con sus toques; si no hay internet queda guardado y se intenta la proxima vez, mientras dure el dia
-async function subir() {
-  const f = lee("tarrito_porsubir", null); if (!SERVIDOR || TV || !f) return; if (f.dia !== hoy() && f.dia !== (g && g.dia)) return guarda("tarrito_porsubir", null);
-  const r = await habla("/puntaje", { ...f, id: quienSoy() }); traidoA = Date.now(); if (!r || r.status >= 500 || r.status === 429) { mundo = null; return; }
-  const ahora = lee("tarrito_porsubir", null); if (ahora && ahora.p === f.p && ahora.n === f.n) guarda("tarrito_porsubir", null);
-  rechazo = r.status === 422; if (r.ok) mundo = await r.json(); else { const p = await habla("/tabla?dia=" + hoy() + "&id=" + quienSoy() + (rechazo ? "&p=" + f.p : "")); mundo = p && p.ok ? await p.json() : null; if (rechazo && modo === "tabla" && tras) { modo = "iniciales"; cursor = 0; reloj = 0; letras = [..."AAA"]; } }
+// manda el mejor puntaje con sus toques; si no hay internet queda guardado y se intenta la proxima vez (el de la ruta del dia, mientras dure el dia)
+async function subir(r) {
+  const c = PORSUBIR[r], f = lee(c, null); if (!SERVIDOR || TV || !f) return; if (r === DIA && f.dia !== hoy() && f.dia !== (g && g.dia) || r === SINFIN && f.v !== +EDICION) return guarda(c, null);
+  const q = await habla("/puntaje", { ...f, id: quienSoy() }); traidoA[r] = Date.now(); if (!q || q.status >= 500 || q.status === 429) { mundos[r] = null; return; }
+  const ahora = lee(c, null); if (ahora && ahora.p === f.p && ahora.n === f.n) guarda(c, null);
+  rechazo = q.status === 422; if (q.ok) mundos[r] = await q.json(); else { const p = await habla("/tabla?dia=" + numero(r) + "&id=" + quienSoy() + (rechazo ? "&p=" + f.p : "")); mundos[r] = p && p.ok ? await p.json() : null; if (rechazo && modo === "tabla" && tras) { modo = "iniciales"; cursor = 0; reloj = 0; letras = [..."AAA"]; } }
 }
-function alMundo() {                                // al terminar una ruta del dia, y otra vez si cambia las letras
-  if (!SERVIDOR || !g.dia || !g.puntos) return; if (!conoce()) return traeMundo(g.puntos);
-  const f = { dia: g.dia, v: +EDICION, n: lee("tarrito_letras", ""), p: g.puntos, toques: grabado }, va = f.dia + f.n + f.p + "/" + f.toques.length; if (va === subido) return; subido = va; rechazo = false;
-  const a = lee("tarrito_porsubir", null); if (a && a.dia === f.dia && a.p > f.p) { a.n = f.n; guarda("tarrito_porsubir", a); } else guarda("tarrito_porsubir", f); return subir();
+function alMundo() {                                // al terminar una partida con ranking, y otra vez si cambia las letras
+  const r = rutaHoy(); if (!SERVIDOR || !MUNDIALES.includes(r) || !g.puntos || g.guiada) return; if (!conoce()) return traeMundo(r, g.puntos);
+  const f = { dia: g.dia || 1, v: +EDICION, n: lee("tarrito_letras", ""), p: g.puntos, toques: grabado, ...(g.sinfin && { s: g.semilla, a: Reglas.AYUDAS.indexOf(g.ayuda) + (g.continuo ? 4 : 0) }) }, va = f.dia + f.n + f.p + "/" + f.toques.length; if (va === subido) return; subido = va; rechazo = false;
+  const a = lee(PORSUBIR[r], null); if (a && a.dia === f.dia && a.p > f.p) { a.n = f.n; guarda(PORSUBIR[r], a); } else guarda(PORSUBIR[r], f); return subir(r);
 }
 // los toques de la partida: cuantos pasos pasaron y que estaba apretado (lo mismo que lee el revisor en rejuega.js)
 let grabado = "", pasosG = 0, ultimoG = 0, codigoG = 0;
@@ -408,16 +439,19 @@ function graba(o) {
 const FEAS = atob("QU5PLEFTUyxDTFQsQ05ULENPSyxDU00sQ1RNLENVTCxDVU0sQ1VOLERJQyxESUssRkFHLEZDSyxGVUMsRlVLLEhEUCxIT0UsSkFQLEpJWixLQ0ssS0tLLEtVTCxLWVMsTENULE1NRyxNUkQsTkFaLE5HQSxOR1IsTklHLFBBSixQSVMsUEpBLFBORSxQVEEsUFRNLFBUTyxQVVQsUUxBLFFMTyxRTFMsU0VYLFNMVCxURVQsVElULFZBRyxWUkcsV0VBLFhYWA==").split(","), fea = n => FEAS.includes(n) || FEAS.includes(n.replace(/\d/g, c => "OI2EASGTBG"[c]));
 
 const PRUEBA = location.protocol !== "https:" && Object.keys(VILLANOS).find(v => v === Q.get("villano"));      // ?villano=mosca : ruta corta con ese villano, para probar
-function empezar(m, nivel = 0, previo, que = "RUTA") { modo = m; const sinfin = que === SINFIN, dia = previo ? previo.dia : que === DIA ? hoy() : 0, D = dia && Reglas.delDia(dia), guia = m === "juega" && nivel === 0 && !dia && (Q.has("guia") || !lee("tarrito_guia", false)); g = sinfin ? Reglas.sinfin(Date.now(), guia) : Reglas.nuevo(D ? D.semillas[nivel] : Date.now(), nivel, previo, D ? D.largo[nivel] : m === "juega" ? PRUEBA ? 200 : largo[nivel] : 0, guia); if (dia) { g.dia = dia; if (!previo) { grabado = ""; pasosG = ultimoG = codigoG = 0; rechazo = false; } } g.soltado = false; g.corre = ALTO ? 0 : Math.round(CORRE / K); if (PRUEBA) g.villano = PRUEBA; piloto = Reglas.piloto(.09); espera = vuelve = duele = tiembla = paro = chispa = toque = sigueS = 0; trozos = []; polvo = []; pisaba = true; vuelos = []; cubos = []; }
+function empezar(m, nivel = 0, previo, que = "RUTA", ayuda = "") { modo = m; if (!previo) partida = { racha: 0, basura: 0 }; const sinfin = que === SINFIN, dia = previo ? previo.dia : que === DIA ? hoy() : 0, D = dia && Reglas.delDia(dia), guia = m === "juega" && nivel === 0 && !dia && !sinfin && (Q.has("guia") || !lee("tarrito_guia", false)); const semilla = crypto.getRandomValues(new Uint32Array(1))[0]; g = sinfin ? Object.assign(Reglas.sinfin(semilla, false, ayuda), { semilla, guiada: !!PRUEBA }) : Reglas.nuevo(D ? D.semillas[nivel] : Date.now(), nivel, previo, D ? D.largo[nivel] : m === "juega" ? PRUEBA ? 200 : largo[nivel] : 0, guia); if (dia) g.dia = dia; if (dia || sinfin) { if (!previo) { grabado = ""; pasosG = ultimoG = codigoG = 0; rechazo = false; } } g.soltado = false; g.corre = ALTO ? 0 : Math.round(CORRE / K); if (PRUEBA) g.villano = PRUEBA; piloto = Reglas.piloto(.09); espera = vuelve = duele = tiembla = paro = chispa = toque = sigueS = 0; trozos = []; polvo = []; pisaba = true; vuelos = []; cubos = []; }
 function irMenu() { modo = "menu"; tras = false; reloj = 0; elegido = 0; traer(); }
 function irTabla(r, i = -1) { modo = "tabla"; tras = false; reloj = 0; mira = r; nuevoPuesto = i; }
-function sigue() { if (g.nivel < NIVELES.length - 1) empezar(modo, g.nivel + 1, g); else if (modo === "juega") { premio = !g.dia && Reglas.perfecta(g) && PERSONAJES.find(p => p.ruta === rutaDe(largo)) || null; if (premio) { abre(premio); SONIDO.nivel(); } modo = premio ? "premio" : "final"; alMundo(); espera = 0; elegido = 0; reloj = 0; } else TV ? empezar("demo") : irTabla(rutaDe(largo) === "PROPIA" ? "NORMAL" : rutaDe(largo)); }
+function sigue() { if (g.nivel < NIVELES.length - 1) empezar(modo, g.nivel + 1, g); else if (modo === "juega") { premio = !g.dia && Reglas.perfecta(g) && PERSONAJES.find(p => p.ruta === rutaDe(largo)) || null; if (premio) { abre(premio); SONIDO.nivel(); } modo = premio ? "premio" : "final"; anotaMarca(); alMundo(); espera = 0; elegido = 0; reloj = 0; } else TV ? empezar("demo") : irTabla(rutaDe(largo) === "PROPIA" ? "NORMAL" : rutaDe(largo)); }
 function terminar() { if (entra()) { modo = "iniciales"; cursor = 0; reloj = 0; } else irMenu(); }
 const gira = (l, v, d) => l[(l.indexOf(v) + d + l.length) % l.length];
 // pausa, fin y final comparten la forma de elegir: una lista de botones
 let vuelve = 0, tras = false;
 function pausa() { if (modo !== "juega" || g.fin || g.listo) return; modo = "pausa"; elegido = 0; reloj = 0; for (const k in tecla) tecla[k] = false; toque = sigueS = 0; dedos.clear(); pip(500, 250, .12); }
-const seguir = () => { modo = "juega"; vuelve = 90; g.soltado = false; g.pausado = true; }, otraVez = () => empezar("juega", 0, undefined, g.sinfin ? SINFIN : g.dia ? DIA : "RUTA");
+// al perder en el sin fin, una sola vez por partida: con un reintento ganado en las misiones o con una ficha
+const puedeSeguir = () => modo === "juega" && !!g.sinfin && !g.continuo && (M().premios.reint > 0 || M().fichas > 0), aFin = () => { modo = "fin"; anotaMarca(); alMundo(); elegido = 0; reloj = 0; };
+function sigueYa() { const m = M(); if (!Reglas.continua(g)) return aFin(); if (m.premios.reint > 0) m.premios.reint--; else m.fichas--; guardaM(); espera = 0; seguir(); vuelve = 90; [392, 523, 784].forEach((f, i) => setTimeout(() => pip(f, f, .1), i * 80)); }
+const seguir = () => { modo = "juega"; vuelve = 90; g.soltado = false; g.pausado = true; }, otraVez = () => { if (!g.sinfin && !g.dia) return empezar("juega"); ponModo(g.sinfin ? SINFIN : DIA); irIntentos(); };
 const conoce = () => lee("tarrito_letras", null) !== null;
 function botones() {
   if (modo === "pausa") return [["SEGUIR", seguir], ["REINICIAR", otraVez], ["MUSICA " + (conMusica ? "SI" : "NO"), cambiaMusica], ["SONIDO " + (conSonido ? "SI" : "NO"), cambiaSonido], ["SALIR", irMenu]];
@@ -425,19 +459,26 @@ function botones() {
   if (modo === "tabla") return tras ? [["OTRA VEZ", otraVez], ["MENU", irMenu], manda] : [["VOLVER", irMenu]];
   if (!entra()) return [["OTRA VEZ", otraVez], ["MENU", irMenu], manda];
   if (!conoce()) return [["GUARDAR PUNTAJE", terminar], manda];
-  return [["OTRA VEZ", () => { anotar(); otraVez(); }], ["CAMBIAR LETRAS", terminar], manda];
+  return [["OTRA VEZ", () => { anotar(); otraVez(); }], ["MENU", () => { anotar(); irMenu(); }], ["LETRAS", terminar], manda];
 }
 const cambiaMusica = () => { conMusica = !conMusica; guarda("tarrito_musica", conMusica); }, cambiaSonido = () => { conSonido = !conSonido; guarda("tarrito_sonido", conSonido); pip(440, 880, .1); };
-function ajusta(fila, d) {                          // fila 0 = ruta armada; 1 a 3 = metros de cada nivel
-  if (fila === 4) return cambiaMusica(); if (fila === 5) return cambiaSonido();
+let conSacude = lee("tarrito_sacude", true) !== false; const cambiaSacude = () => { conSacude = !conSacude; guarda("tarrito_sacude", conSacude); if (conSacude) try { navigator.vibrate?.(90); } catch { } };
+// pantalla completa: el telefono solo la acepta al levantar el dedo; iPhone no la tiene
+const HAYCOMPLETA = !!document.fullscreenEnabled, completa = () => !!document.fullscreenElement; let pideC = false;
+function pideCompleta() { pideC = HAYCOMPLETA; if (!tactil) ponCompleta(); }
+async function ponCompleta() { if (!pideC) return; pideC = false; try { if (completa()) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen({ navigationUI: "hide" }); await screen.orientation?.lock?.("landscape"); } } catch { } }
+addEventListener("pointerup", ponCompleta);
+const irOpciones = (n = 0) => { modo = "opciones"; elegido = n; reloj = 0; }, irCodigos = () => { modo = "codigos"; clave = ""; aviso = null; elegido = 0; reloj = 0; };
+function ajusta(fila, d) {                          // fila 0 = ruta armada; 1 a 3 = metros de cada nivel; despues, los botones
+  if (fila > 3) return [cambiaMusica, cambiaSonido, cambiaSacude, pideCompleta, irCodigos, irMenu][fila - 4]();
   if (fila === 0) { const r = rutaDe(largo); largo = [...RUTAS[r === "PROPIA" ? "NORMAL" : gira(NOMBRE_RUTA, r, d)]]; }
   else largo = largo.map((m, i) => i === fila - 1 ? Math.max(MIN_M, Math.min(MAX_M, m + d * PASO_M)) : m);
   guarda("tarrito_ruta", largo); pip(440, 520, .05);
 }
 const letra = d => { letras[cursor] = gira([...SIGNOS], letras[cursor], d); pip(520, 560, .04); };
 const confirma = () => { if (cursor < 2) cursor++; else if (fea(letras.join(""))) { rechazo = true; cursor = 0; letras = [..."AAA"]; pip(300, 120, .2); } else { rechazo = false; modo = "tabla"; reloj = 0; elegido = 0; tras = true; anotar(); alMundo(); pip(523, 1046, .3); } };
-const MENU = [["START", irSeleccion], ["PUNTAJES", () => { traer(); irTabla(rutaDe(largo) === "PROPIA" ? "NORMAL" : rutaDe(largo)); }], ["INSTRUCCIONES", () => { modo = "instrucciones"; pagina = 0; reloj = 0; }], ["CODIGOS", () => { modo = "codigos"; clave = ""; aviso = null; elegido = 0; reloj = 0; }], ["OPCIONES", () => { modo = "opciones"; elegido = 0; reloj = 0; }]];
-let pagina = 0; const HOJAS = 4, pasaHoja = d => { pagina = (pagina + d + HOJAS) % HOJAS; reloj = 0; pip(440, 520, .05); };
+const MENU = [["START", irSeleccion], ["PUNTAJES", () => { traer(); irTabla(rutaDe(largo) === "PROPIA" ? "NORMAL" : rutaDe(largo)); }], ["INSTRUCCIONES", () => { modo = "instrucciones"; pagina = 0; reloj = 0; }], ["MISIONES", irMisiones], ["OPCIONES", () => irOpciones()]];
+let pagina = 0; const HOJAS = 5, pasaHoja = d => { pagina = (pagina + d + HOJAS) % HOJAS; reloj = 0; pip(440, 520, .05); };
 function accion(a) {                                // arriba, abajo, izq, der, ok, volver
   const v = a === "arriba" ? -1 : a === "abajo" ? 1 : 0, h = a === "izq" ? -1 : a === "der" ? 1 : 0;
   if (modo === "menu") { reloj = 0; if (v) { elegido = (elegido + v + MENU.length) % MENU.length; pip(440, 520, .05); } else if (a === "ok") MENU[elegido][1](); }
@@ -445,10 +486,13 @@ function accion(a) {                                // arriba, abajo, izq, der, 
     if (v) { filaSel = Math.max(0, Math.min(2, filaSel + v)); reloj = 0; pip(440, 520, .05); } else if (h) { if (filaSel === 0) ponModo(gira(TIPOS, tipo, h)); else if (filaSel === 1) cambia(h); else { botonSel = 1 - botonSel; reloj = 0; pip(440, 520, .05); } }
     else if (a === "volver") irMenu(); else if (a === "ok") { if (filaSel < 2) { filaSel++; botonSel = 1; reloj = 0; pip(440, 520, .05); } else botonSel ? juega() : irMenu(); }
   }
-  else if (modo === "codigos") { if (a === "volver") irMenu(); }
+  else if (modo === "codigos") { if (a === "volver") irOpciones(8); }
+  else if (modo === "misiones") { reloj = 0; if (v || h) elegido = (elegido + (v || h) + 4) % 4; else if (a === "volver" || a === "ok" && elegido === 3) irMenu(); else if (a === "ok") cobra(elegido); }
+  else if (modo === "intentos") { if (v) { if (tipo === SINFIN) filaSel = filaSel === 1 ? 2 : 1; reloj = 0; pip(440, 520, .05); } else if (h) { if (filaSel === 1) otroPremio(h); else { botonSel = 1 - botonSel; pip(440, 520, .05); } reloj = 0; } else if (a === "volver") irSeleccion(); else if (a === "ok") { if (filaSel === 1) { filaSel = 2; botonSel = 1; } else botonSel ? parte() : irSeleccion(); } }
+  else if (modo === "continuar") { if (v || h) { elegido = 1 - elegido; pip(440, 520, .05); } else if (reloj > 30 && (a === "ok" || a === "volver")) a === "ok" && !elegido ? sigueYa() : aFin(); }
   else if (modo === "premio") { if (a === "ok" && reloj > 40) { modo = "final"; reloj = 0; } }
-  else if (modo === "opciones") { reloj = 0; if (v) elegido = (elegido + v + 7) % 7; else if (h && elegido < 6) ajusta(elegido, h); else if (a === "volver" || (a === "ok" && elegido === 6)) irMenu(); else if (a === "ok") ajusta(elegido, 1); }
-  else if (modo === "tabla") { if (h) { mira = gira(TABLAS, mira, h); if (mira === DIA) traeMundo(); nuevoPuesto = -1; reloj = 0; } else if (v) elegido = (elegido + v + botones().length) % botones().length; else if (a === "volver") irMenu(); else if (a === "ok" && reloj > 20) botones()[elegido % botones().length][1](); }
+  else if (modo === "opciones") { reloj = 0; if (v) { const n = elegido < 4 ? elegido + v : elegido + 2 * v; elegido = n < 0 ? 9 : n > 9 ? 0 : elegido > 3 && elegido < 6 && v < 0 ? 3 : n; } else if (h) { if (elegido < 4) ajusta(elegido, h); else elegido ^= 1; } else if (a === "volver") irMenu(); else if (a === "ok") ajusta(elegido, 1); }
+  else if (modo === "tabla") { if (h) { mira = gira(TABLAS, mira, h); if (MUNDIALES.includes(mira)) traeMundo(mira); nuevoPuesto = -1; reloj = 0; } else if (v) elegido = (elegido + v + botones().length) % botones().length; else if (a === "volver") irMenu(); else if (a === "ok" && reloj > 20) botones()[elegido % botones().length][1](); }
   else if (modo === "instrucciones") { if (h || v) pasaHoja(h || v); else if (a === "volver" || pagina === HOJAS - 1) irMenu(); else pasaHoja(1); }
   else if (modo === "iniciales") { reloj = 0; if (v) letra(v); else if (h) cursor = Math.max(0, Math.min(2, cursor + h)); else if (a === "ok") confirma(); else if (a === "volver" && cursor) cursor--; }
   else if (modo === "demo") irMenu();
@@ -480,13 +524,13 @@ function salta() {
 }
 addEventListener("keyup", e => { const k = MAPA[e.code]; if (k) tecla[k] = false; });
 // tactil: jugando, mitad derecha salta y mitad izquierda se agacha; en las pantallas se toca cada boton
-let tactil = matchMedia("(pointer: coarse)").matches; const dedos = new Map(), PANTALLAS = ["menu", "seleccion", "instrucciones", "opciones", "tabla", "iniciales", "pausa", "fin", "final", "codigos", "premio"];
+let tactil = matchMedia("(pointer: coarse)").matches; const dedos = new Map(), PANTALLAS = ["menu", "seleccion", "instrucciones", "opciones", "tabla", "iniciales", "pausa", "fin", "final", "codigos", "premio", "misiones", "intentos", "continuar"];
 const zona = (a, b, w, h, f) => zonas.push({ a, b, w, h, f });
 addEventListener("pointerdown", e => {
   if (TV) return; tactil = e.pointerType !== "mouse";
   if (PANTALLAS.includes(modo)) {
     const r = lienzo.getBoundingClientRect(), a = (e.clientX - r.left) * W / r.width, b = (e.clientY - r.top) * H / r.height;
-    const z = zonas.find(z => a >= z.a && b >= z.b && a < z.a + z.w && b < z.b + z.h); if (z) { reloj = 0; z.f(); } return;
+    const z = zonas.find(z => a >= z.a && b >= z.b && a < z.a + z.w && b < z.b + z.h); if (z) { if (modo !== "continuar") reloj = 0; z.f(); } return;
   }
   if (modo === "juega" && !g.fin) { const r = lienzo.getBoundingClientRect(), a = (e.clientX - r.left) * W / r.width, b = (e.clientY - r.top) * H / r.height; if (a > 340 && a < 392 && b < 48) return pausa(); const [q, t, u] = CASILLA(0), medio = CASILLA(1)[0] - 3; if (b > t - 10 && a > q - 5 && a < medio + u + 8) { const i = a < medio ? 0 : 1; if (g.casillas[i]) { const k = ["uno", "dos"][i]; dedos.set(e.pointerId, k); tecla[k] = true; return; } } }
   if (modo === "juega") { const k = tactil && e.clientX < innerWidth / 2 ? "abajo" : "salto"; dedos.set(e.pointerId, k); tecla[k] = true; if (k === "salto") tocaSalto(); } accion("ok");
@@ -499,24 +543,25 @@ addEventListener("visibilitychange", () => { if (document.hidden && !TV) { pausa
 let duele = 0, tiembla = 0, paro = 0, chispa = 0, trozos = [];
 function golpea() {
   if (banda) { const t = audio.currentTime; banda.gain.setTargetAtTime(.3, t, .02); banda.gain.setTargetAtTime(1, t + .35, .15); }
-  duele = 40; tiembla = 18; paro = 6; chispa = 14; if (modo === "juega") try { navigator.vibrate?.(g.fin ? [90, 50, 160] : 90); } catch { }
+  duele = 40; tiembla = 18; paro = 6; chispa = 14; if (modo === "juega" && conSacude) try { navigator.vibrate?.(g.fin ? [90, 50, 160] : 90); } catch { }
   trozos = ["lata", "platano", "pescado", "lata"].map((n, i) => ({ s: I[n], x: RX - 26 + i * 12, y: py(Reglas.PISO - g.y) - 92, vx: -2.4 + i * 1.3, vy: -2.6 - i % 2 }));
 }
 function avanzar() {
   medida();
   reloj++; if (modo !== "pausa") mueveCubos(); if (duele) duele--; if (tiembla) tiembla--; if (chispa) chispa--; if (paro) { paro--; return; }
   if (trozos.length) { for (const t of trozos) { t.x += t.vx; t.y += t.vy; t.vy += .25; } trozos = trozos.filter(t => t.y < H); }
+  if (modo === "continuar") { if (reloj >= 600) aFin(); else if (reloj % 60 === 0) pip(440, 330, .1); return; }
   if (modo === "pausa") return; if (modo === "fin") { if (reloj > 3600) irMenu(); return; }
   if (modo === "juega" && vuelve) { vuelve--; toque = 0; return; }
   if (modo === "menu") { if (reloj > 1500) empezar("demo"); return; }
   if (modo === "tabla") { if (reloj > 900) irMenu(); return; }
-  if (modo === "premio") return; if (modo === "seleccion" || modo === "opciones" || modo === "instrucciones" || modo === "codigos") { if (reloj > 3600) irMenu(); return; }
+  if (modo === "premio") return; if (modo === "seleccion" || modo === "opciones" || modo === "instrucciones" || modo === "codigos" || modo === "misiones" || modo === "intentos") { if (reloj > 3600) irMenu(); return; }
   if (modo === "iniciales") { if (reloj > 3600) { cursor = 2; confirma(); } return; }
   if (modo === "final") { if (++espera > 1800) terminar(); return; }
-  if (g.fin) { espera++; if (modo === "juega" && espera > 40) { modo = "fin"; alMundo(); elegido = 0; reloj = 0; return; } if (espera > (modo === "juega" ? 900 : 200)) { if (TV) empezar("demo"); else if (modo === "juega") terminar(); else irTabla("NORMAL"); } return; }
+  if (g.fin) { espera++; if (modo === "juega" && espera > 40) { if (puedeSeguir()) { modo = "continuar"; elegido = 0; reloj = 0; for (const k in tecla) tecla[k] = false; dedos.clear(); toque = sigueS = 0; } else aFin(); return; } if (espera > (modo === "juega" ? 900 : 200)) { if (TV) empezar("demo"); else if (modo === "juega") terminar(); else irTabla("NORMAL"); } return; }
   if (g.listo) { espera++; for (const v of vuelos) v.t++; vuelos = vuelos.filter(v => v.t < 30); if (modo === "demo" && espera > 150) sigue(); return; }
-  const o = modo === "juega" ? { ...tecla, salto: salta(), usa: tecla.uno ? 1 : tecla.dos ? 2 : 0 } : piloto(g); if (g.dia) graba(o); Reglas.paso(g, o); efectos(g);
-  for (const e of g.eventos) { SONIDO[e]?.(); if (e === "golpe" && !TV) golpea(); if (e === "tapa" && !TV) { tiembla = Math.max(tiembla, 9); paro = 4; } if (e === "averia" && !TV) { tiembla = 13; paro = 9; } if (e === "guia") guarda("tarrito_guia", true); if (e === "averia" && modo === "juega") guarda("tarrito_cubos", true); if ((e === "grito" || e === "usa") && modo === "juega") guarda("tarrito_poderes", true); }
+  const o = modo === "juega" ? { ...tecla, salto: salta(), usa: tecla.uno ? 1 : tecla.dos ? 2 : 0 } : piloto(g); if (g.dia || g.sinfin && modo === "juega") graba(o); Reglas.paso(g, o); efectos(g);
+  for (const e of g.eventos) { SONIDO[e]?.(); if (e === "golpe" && !TV) golpea(); if (e === "tapa" && !TV) { tiembla = Math.max(tiembla, 9); paro = 4; } if (e === "averia" && !TV) { tiembla = 13; paro = 9; } if (e === "guia") guarda("tarrito_guia", true); if (modo === "juega") cuentaM(e); if (e === "averia" && modo === "juega") guarda("tarrito_cubos", true); if ((e === "grito" || e === "usa") && modo === "juega") guarda("tarrito_poderes", true); }
 }
 const cinta = (ls, y, c) => { const w = Math.max(...ls.map(l => l.length)) * 12 + 16, h = ls.length * 18 + 8; x.globalAlpha = .82; caja('#160c1c', (W - w) / 2, y, w, h); x.globalAlpha = 1; caja(c, (W - w) / 2, y, w, 1); caja(c, (W - w) / 2, y + h - 1, w, 1); ls.forEach((l, i) => letrero(l, W / 2, y + 6 + i * 18, 2, c)); };
 const parpadea = () => Math.floor(reloj / 32) % 3 < 2, velo = (a = .55) => { x.globalAlpha = a; caja("#160c1c", -CORRE, 0, W, H); x.globalAlpha = 1; };
@@ -526,32 +571,36 @@ const marco = (a, b, w, h) => { caja("#160c1c", a, b, w, h); caja(TURQ, a + 2, b
 function flecha(a, b, d, c) { for (let i = 0; i < 6; i++) { if (d === "izq") caja(c, a + i, b + 5 - i, 1, 2 * i + 1); if (d === "der") caja(c, a + 5 - i, b + 5 - i, 1, 2 * i + 1); if (d === "arriba") caja(c, a + 5 - i, b + i, 2 * i + 1, 1); if (d === "abajo") caja(c, a + 5 - i, b + 5 - i, 2 * i + 1, 1); } }
 const mejor = (r = rutaHoy()) => { const f = filas(r)[0]; return f ? "RECORD " + f.n + " " + f.p : r === "PROPIA" ? "RUTA PROPIA" : r === SINFIN ? "SIN RECORD TODAVIA" : r === DIA ? "RUTA DEL DIA " + fecha(g.dia) : "RUTA " + r; };
 function menu() {
+  const pend = porCobrar();
   paisaje("tarde", 60); edificio(I.casa, (W - I.casa.width) / 2 + 14);
   sombra(RX - 6, 44, 0); x.save(); x.translate(-6, 0); quieto(); x.restore();
   x.drawImage(I.titulo, Math.round((W - I.titulo.width) / 2), 8);
   if (tactil) {                                      // en el celular cada opcion es mas alta, para no tocar la de al lado
     marco(116, 68, 116, 98);
-    MENU.forEach(([n, f], i) => { const si = i === elegido, b = i ? 76 + i * 17.5 : 73, h = i ? 17 : 19; caja(si ? "#8c2a9c" : "#33204d", 121, b, 106, h - 1); if (!si || parpadea()) letrero(n, 174, b + (i ? 4 : 2), i ? 1 : 2, si ? CREMA : "#e8d0e8"); zona(110, i ? b - .5 : 66, 128, i ? 17.5 : 27, () => { elegido = i; f(); }); });
+    MENU.forEach(([n, f], i) => { const si = i === elegido, b = i ? 76 + i * 17.5 : 73, h = i ? 17 : 19; caja(si ? "#8c2a9c" : "#33204d", 121, b, 106, h - 1); if (!si || parpadea()) letrero(n, 174, b + (i ? 4 : 2), i ? 1 : 2, si ? CREMA : "#e8d0e8"); if (n === "MISIONES" && pend) ficha(213, b + 7, 5); zona(110, i ? b - .5 : 66, 128, i ? 17.5 : 27, () => { elegido = i; f(); }); });
   } else {
   marco(119, 85, 110, 76);                          // START grande y el resto mas chico, para que se vea la casa
-  MENU.forEach(([n, f], i) => { const b = i ? 97 + i * 12 : 91, h = i ? 12 : 17, si = i === elegido; if (si) caja("#8c2a9c", 124, b - 2, 100, h - 1); if (!si || parpadea()) letrero(n, 174, b, i ? 1 : 2, si ? CREMA : "#d0b0d0"); zona(110, b - 3, 128, h, () => { elegido = i; f(); }); });
+  MENU.forEach(([n, f], i) => { const b = i ? 97 + i * 12 : 91, h = i ? 12 : 17, si = i === elegido; if (si) caja("#8c2a9c", 124, b - 2, 100, h - 1); if (!si || parpadea()) letrero(n, 174, b, i ? 1 : 2, si ? CREMA : "#d0b0d0"); if (n === "MISIONES" && pend) ficha(212, b + 3, 5); zona(110, b - 3, 128, h, () => { elegido = i; f(); }); });
   }
   letrero(mejor(rutaDe(largo)), 174, 167, 1, VERDE);
   letrero("BETA", 30, 6, 2, VERDE); letrero("V0." + EDICION, 302, 169, 1, CREMA);
 }
 function opciones() {
   paisaje("tarde", 200); velo(.72); letrero("OPCIONES", W / 2, 6, 2, TURQ);
-  const r = rutaDe(largo), F = [["RUTA", r], ...NIVELES.map((n, i) => [n.nombre, largo[i] + " M"]), ["MUSICA", conMusica ? "SI" : "NO"], ["SONIDO", conSonido ? "SI" : "NO"]];
+  const r = rutaDe(largo), F = [["RUTA", r], ...NIVELES.map((n, i) => [n.nombre, largo[i] + " M"])];
   F.forEach(([n, v], i) => {
-    const b = 28 + i * 17, si = i === elegido; if (si) caja("#8c2a9c", 34, b - 2, 252, 17);
+    const b = 26 + i * 17, si = i === elegido; if (si) caja("#8c2a9c", 34, b - 2, 252, 17);
     letrero(n, 80, b, 2, si ? CREMA : "#b894b8"); letrero(v, 208, b, 2, si ? CREMA : "#b894b8");
     flecha(154, b + 1, "izq", VERDE); flecha(256, b + 1, "der", VERDE);
     zona(140, b - 2, 36, 17, () => { elegido = i; ajusta(i, -1); }); zona(240, b - 2, 40, 17, () => { elegido = i; ajusta(i, 1); });
   });
   const seg = largo.reduce((s, m, i) => s + m * 20 / [95, 110, 124][i] + 34, 0);
-  letrero("TOTAL " + largo.reduce((a, b) => a + b) + " M - UNOS " + Math.max(1, Math.round(seg / 60)) + " MIN", W / 2, 133, 1, VERDE);
-  letrero(r === "PROPIA" ? "LA RUTA PROPIA NO ENTRA EN LA TABLA" : "CADA RUTA TIENE SU TABLA DE PUNTAJES", W / 2, 144, 1, r === "PROPIA" ? "#ff8a7a" : CREMA);
-  if (elegido === 6) caja("#8c2a9c", 100, 155, 120, 20); letrero("VOLVER", W / 2, 158, 2, elegido === 6 ? CREMA : "#b894b8"); zona(100, 151, 120, 28, irMenu);
+  letrero(largo.reduce((a, b) => a + b) + " M - UNOS " + Math.max(1, Math.round(seg / 60)) + " MIN" + (r === "PROPIA" ? " - NO ENTRA EN LA TABLA" : ""), W / 2, 95, 1, r === "PROPIA" ? "#ff8a7a" : VERDE);
+  [["MUSICA", conMusica ? "SI" : "NO"], ["SONIDO", conSonido ? "SI" : "NO"], ["SACUDIDA", conSacude ? "SI" : "NO"], ["PANTALLA ENTERA", !HAYCOMPLETA ? "" : completa() ? "SI" : "NO"], ["CODIGOS", ""], ["VOLVER", ""]].forEach(([n, v], k) => {
+    const i = k + 4, a = 34 + k % 2 * 128, b = 106 + (k >> 1) * 24, si = i === elegido, no = k === 3 && !HAYCOMPLETA; panel(a, b, 124, 21, si ? VERDE : "#6a5478", si ? "#8c2a9c" : "#22142c");
+    const t = no ? "SIN PANTALLA ENTERA" : n + (v && " "), l = (t + v).length * 6; izq(t, a + 62 - l / 2, b + 7, 1, no ? "#6a5478" : si ? CREMA : "#d0b0d0"); izq(v, a + 62 - l / 2 + t.length * 6, b + 7, 1, v === "SI" ? VERDE : "#ff8a7a");
+    zona(a - 2, b - 1, 128, 24, () => { elegido = i; ajusta(i, 1); });
+  });
 }
 // fila de botones; el elegido va en morado
 function fila(l, b, ancho) {
@@ -592,16 +641,34 @@ async function manda() {                            // el telefono exige que se 
   const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); avisoC = Date.now() + 4000;
 }
 addEventListener("pointerup", manda);
-const guardado = () => avisoC > Date.now() ? "IMAGEN GUARDADA EN DESCARGAS" : rechazo ? "ESAS LETRAS NO SE PUEDEN USAR" : g.dia && SERVIDOR && buscando ? "BUSCANDO TU PUESTO EN EL MUNDO" : g.dia && global() && mundo.yo ? mundo.yo.p > g.puntos ? "TU MEJOR HOY ES " + mundo.yo.p + " - PUESTO " + mundo.yo.i + " DE " + mundo.total : "PUESTO " + mundo.yo.i + " DE " + mundo.total + " EN EL MUNDO" + (conoce() ? " - SE ENVIA COMO " + lee("tarrito_letras", "") : "") : entra() ? (conoce() ? "PUESTO " + (puesto(rutaHoy(), g.puntos) + 1) + " - SE GUARDA COMO " + letras.join("") : "ENTRASTE A LA TABLA DE PUNTAJES") : mejor();
+const guardado = () => avisoC > Date.now() ? "IMAGEN GUARDADA EN DESCARGAS" : rechazo ? "ESAS LETRAS NO SE PUEDEN USAR" : MUNDIALES.includes(rutaHoy()) && SERVIDOR && buscando ? "BUSCANDO TU PUESTO EN EL MUNDO" : global()?.yo ? global().yo.p > g.puntos ? "TU MEJOR " + (g.dia ? "HOY " : "") + "ES " + global().yo.p + " - PUESTO " + global().yo.i + " DE " + global().total : "PUESTO " + global().yo.i + " DE " + global().total + " EN EL MUNDO" + (conoce() ? " - SE ENVIA COMO " + lee("tarrito_letras", "") : "") : entra() ? (conoce() ? "PUESTO " + (puesto(rutaHoy(), g.puntos) + 1) + " - SE GUARDA COMO " + letras.join("") : "ENTRASTE A LA TABLA DE PUNTAJES") : mejor();
+// ---------- resumen al terminar: cuanto falto para la marca propia, lo que se junto y una mision pendiente
+let partida = { racha: 0, basura: 0 }, marca = { antes: 0, nueva: false };
+const claveMarca = () => { const r = rutaHoy(); return r === DIA ? DIA + g.dia : r === "PROPIA" ? "PROPIA " + largo.join("-") : r; };
+function anotaMarca() {                             // la marca es de esta persona en este equipo; la ruta del dia tiene una por fecha
+  let l = lee("tarrito_marcas11", {}); if (!l || typeof l !== "object" || Array.isArray(l)) l = {}; const k = claveMarca(), antes = +l[k] || 0; marca = { antes, nueva: antes > 0 && g.puntos > antes };
+  if (g.puntos > antes) { for (const q in l) if (q.startsWith(DIA) && q !== k) delete l[q]; l[k] = g.puntos; guarda("tarrito_marcas11", l); } if (marca.nueva) setTimeout(() => SONIDO.nivel(), 250);
+}
+function faltaMision() {
+  const m = M(), c = porCobrar(); if (c) return c > 1 ? "TIENES " + c + " PREMIOS POR COBRAR EN MISIONES" : "TIENES UN PREMIO POR COBRAR EN MISIONES";
+  const l = deHoy().map(([k, d, t], i) => [Math.min(d, m.n[k] || 0) / d, t + " " + Math.min(d, m.n[k] || 0) + "/" + d, m.c[i]]).filter(q => !q[2]).sort((a, b) => b[0] - a[0]); return l.length ? "MISION - " + l[0][1] : "3 DE 3 MISIONES DE HOY";
+}
+function resumen(titulo, color) {
+  const p = g.puntos, { antes, nueva } = marca, u = antes ? Math.min(1, p / antes) : 1; letrero(nueva ? "NUEVO RECORD" : titulo, W / 2, nueva || titulo.length > 4 ? 9 : 6, nueva || titulo.length > 4 ? 3 : 4, nueva ? "#ffd83c" : color); letrero(p + " PUNTOS", W / 2, 40, 2, CREMA);
+  letrero(nueva ? (g.fin ? "" : "RUTA COMPLETA - ") + "SUPERASTE TU MARCA POR " + (p - antes) : !antes ? "TU PRIMERA MARCA - AHORA SUPERALA" : p === antes ? "IGUALASTE TU RECORD" : "TE FALTARON " + (antes - p) + " PARA TU RECORD" + (g.dia ? " DE HOY" : ""), W / 2, 60, 1, nueva || !antes ? VERDE : "#ffd83c");
+  const v = Math.round(198 * u * Math.min(1, reloj / 40)); caja("#160c1c", 60, 71, 200, 8); caja("#6a5478", 61, 72, 198, 6); caja(u === 1 ? "#ffd83c" : TURQ, 61, 72, v, 6); x.drawImage(I.vida14, 54 + v, 67);
+  const c = g.caidos || []; [["lata", "BASURA", partida.basura], ["dorada", "RACHA", partida.racha], ["vil_" + (c.at(-1) || "raton") + 1, c.length === 1 ? "VILLANO" : "VILLANOS", c.length]].forEach(([n, t, q], i) => { const a = 14 + i * 99, s = I[n], e = Math.min(20 / s.height, 24 / s.width); panel(a, 84, 94, 29, "#6a5478"); x.drawImage(s, Math.round(a + 15 - s.width * e / 2), Math.round(98.5 - s.height * e / 2), Math.round(s.width * e), Math.round(s.height * e)); letrero(q, a + 61, 87, 2, CREMA); letrero(t, a + 61, 103, 1, "#b894b8"); });
+  letrero(guardado(), W / 2, 117, 1, LILA); letrero(faltaMision(), W / 2, 168, 1, VERDE);
+  const l = botones(), listo = reloj > 20, anchos = { 2: [196, 96], 3: [146, 70, 72], 4: [118, 44, 52, 70] }[l.length]; let a = 12;
+  l.forEach(([n, f], i) => { const w = anchos[i], si = i === elegido % l.length, e = i ? 1 : 2; marco(a, 130, w, 34); if (si) caja("#8c2a9c", a + 4, 134, w - 8, 26); letrero(n, a + w / 2, e > 1 ? 140 : 143, e, si ? CREMA : "#d0b0d0"); zona(a - 2, 126, w + 4, 40, () => { if (listo) f(); }); a += w + 4; });
+}
 function perdiste() {
-  escena(); velo(.72); letrero("FIN", W / 2, 14, 6, "#ff5a5a"); letrero(g.puntos + " PUNTOS", W / 2, 68, 3, CREMA);
-  letrero(g.sinfin ? Reglas.metros(g) + " M - " + g.vencidos + (g.vencidos === 1 ? " VILLANO VENCIDO" : " VILLANOS VENCIDOS") : "NIVEL " + (g.nivel + 1) + (g.jefe && !g.jefe.fuera ? " - TE GANO " + VILLANOS[g.villano].nombre : " - FALTARON " + Reglas.metros(g) + " M"), W / 2, 98, 1, VERDE); letrero(guardado(), W / 2, 112, 1, LILA);
-  fila(botones(), 123, 126);
+  escena(); velo(.76); resumen("FIN", "#ff5a5a");
 }
 // instrucciones: tres hojas, con los mismos dibujos del juego
 const pon = (n, a, b) => { const s = I[n]; x.drawImage(s, Math.round(a - s.width / 2), Math.round(b - s.height)); };
 function instrucciones() {
-  paisaje("tarde", 200); velo(.78); letrero(["COMO SE JUEGA", "BASURA Y PELIGROS", "PODERES", "LOS VILLANOS"][pagina], W / 2, 8, 2, TURQ);
+  paisaje("tarde", 200); velo(.78); letrero(["COMO SE JUEGA", "BASURA Y PELIGROS", "PODERES", "LOS VILLANOS", "MISIONES Y FICHAS"][pagina], W / 2, 8, 2, TURQ);
   if (pagina === 0) {
     for (const p of ["cuerpo", "tapa"]) x.drawImage(I["corre3_" + p], 57, 29); pon("robot_cerrado", 236, 102);
     letrero("SALTAR", 84, 110, 2, CREMA); letrero(tactil ? "TOCA A LA DERECHA" : "ESPACIO", 84, 127, 1, VERDE);
@@ -611,6 +678,10 @@ function instrucciones() {
     [["platano", 10], ["lata", 25], ["pescado", 50], ["dorada", 100]].forEach(([n, p], i) => { pon(n, 48 + i * 75, 58); letrero("+" + p, 48 + i * 75, 61, 2, VERDE); });
     ["neumatico0", "perro1", "calico1", "vuela1"].forEach((n, i) => pon(n, 40 + i * 78, i === 3 ? 139 : 128));
     letrero("ABAJO SALTA - AL MEDIO AGACHATE - ARRIBA SIGUE", W / 2, 133, 1, CREMA); letrero("AGACHADO NO JUNTAS BASURA", W / 2, 143, 1, "#ff8a7a");
+  } else if (pagina === 4) {
+    ficha(34, 40, 10); izq("CADA MISION DA 1 FICHA", 56, 32, 1, CREMA); izq("LAS 3 DEL DIA ABREN UN PREMIO", 56, 43, 1, VERDE);
+    [["vida", "VIDA EXTRA"], ["iman", "IMAN"], ["doble", "PUNTOS X2"], ["reint", "REINTENTO"]].forEach(([q, t], i) => { const a = 46 + i * 76; panel(a - 34, 58, 68, 38, "#6a5478"); insignia(q, a, 72); letrero(t, a, 84, 1, LILA); });
+    letrero("LOS PREMIOS SE USAN EN SIN FIN", W / 2, 102, 1, CREMA); letrero("DEL DIA Y SIN FIN - 3 INTENTOS GRATIS AL DIA", W / 2, 119, 1, "#ffd83c"); letrero("DESPUES, CADA INTENTO CUESTA 1 FICHA", W / 2, 130, 1, "#ffd83c"); letrero("RUTA ES PARA PRACTICAR - SIN LIMITE", W / 2, 145, 1, VERDE);
   } else if (pagina === 3) {
     pon("lata", 34, 70); pon("platano", 58, 70); flecha(80, 56, "der", VERDE); cubo(112, 61); flecha(134, 56, "der", VERDE); x.save(); x.beginPath(); x.rect(150, 26, 170, 92); x.clip(); x.drawImage(I.cam_raton, 160, 28); x.drawImage(I.vil_raton3, 214, 58); x.restore(); cubo(162, 45);
     letrero("CADA 4 BASURAS", 72, 82, 1, CREMA); letrero("SALE UN PAQUETE", 72, 92, 1, CREMA); letrero("CADA PAQUETE TAPA UN CAÑON DEL CAMION", W / 2, 124, 1, CREMA); letrero("TAPA LOS 3 Y EL VILLANO HUYE", W / 2, 136, 1, VERDE);
@@ -619,24 +690,24 @@ function instrucciones() {
   });
   if (pagina === 2) letrero(tactil ? "GUARDA 2 - TOCA SU CASILLA PARA USARLOS" : "GUARDA 2 - TECLAS 1 Y 2 PARA USARLOS", W / 2, 147, 1, VERDE);
   flecha(76, 160, "izq", VERDE); flecha(238, 160, "der", VERDE); letrero("VOLVER", W / 2, 159, 2, CREMA);
-  for (let i = 0; i < HOJAS; i++) caja(i === pagina ? VERDE : "#6a5478", 149 + i * 9, 176, 4, 2);
+  for (let i = 0; i < HOJAS; i++) caja(i === pagina ? VERDE : "#6a5478", 144 + i * 9, 176, 4, 2);
   zona(56, 150, 50, 30, () => pasaHoja(-1)); zona(214, 150, 50, 30, () => pasaHoja(1)); zona(110, 150, 100, 30, irMenu);
 }
 const COLOR = ["#ffd83c", "#ff9c4a", "#ff6a60", LILA, "#b48cff", "#7ab0ff", TURQ, VERDE, CREMA, "#c8b8c8"];
 function puntajes() {
-  paisaje("noche", 200); velo(.72); letrero(avisoC > Date.now() ? "IMAGEN GUARDADA" : "MEJORES PUNTAJES", W / 2, mira === DIA ? 4 : 8, 2, "#ffd83c"); const alto = mira === DIA ? 21 : 32, orilla = mira === DIA ? 8 : 0;
-  letrero(mira === SINFIN ? mira : mira === DIA ? (global() ? "MUNDIAL " : "DEL DIA ") + fecha() : "RUTA " + mira, W / 2, alto, 2, CREMA); flecha(72 - orilla, alto + 1, "izq", VERDE); flecha(242 + orilla, alto + 1, "der", VERDE);
+  paisaje("noche", 200); velo(.72); letrero(avisoC > Date.now() ? "IMAGEN GUARDADA" : "MEJORES PUNTAJES", W / 2, MUNDIALES.includes(mira) ? 4 : 8, 2, "#ffd83c"); const M2 = MUNDIALES.includes(mira), alto = M2 ? 21 : 32, orilla = M2 ? 16 : 0, mundo = M2 && global(mira);
+  letrero(mira === SINFIN ? (mundo ? "MUNDIAL " : "") + mira : mira === DIA ? (mundo ? "MUNDIAL " : "DEL DIA ") + fecha() : "RUTA " + mira, W / 2, alto, 2, CREMA); flecha(72 - orilla, alto + 1, "izq", VERDE); flecha(242 + orilla, alto + 1, "der", VERDE);
   zona(50, alto - 6, 60, 26, () => accion("izq")); zona(210, alto - 6, 60, 26, () => accion("der"));
-  const todos = mira === DIA && global(), yo = todos && !mundo.yo?.falta && mundo.yo;
-  if (todos) { if (mundo.ayer) letrero("AYER GANO " + mundo.ayer.n + " CON " + mundo.ayer.p, W / 2, 39, 1, VERDE); if (yo) letrero("TU PUESTO " + yo.i + " DE " + mundo.total + " - " + yo.p + " PUNTOS", W / 2, 137, 1, CREMA); }
-  else if (mira === DIA && (SERVIDOR || Q.has("mundo"))) letrero(buscando ? "BUSCANDO LA TABLA MUNDIAL" : "SIN INTERNET - PUNTAJES DE ESTE EQUIPO", W / 2, 39, 1, LILA);
-  for (let i = 0; i < LISTA; i++) { const f = (todos ? mundo.hoy : filas(mira))[i], a = i < 5 ? 84 : 238, b = mira === DIA ? 50 + i % 5 * 17 : 58 + i % 5 * 18; if ((todos ? yo && i === yo.i - 1 : i === nuevoPuesto) && !parpadea()) continue;
-    if (mira === SINFIN) { letrero(String(i + 1).padStart(2, " ") + " " + (f ? f.n : "---"), a - 30, b, 2, f ? COLOR[i] : "#6a5478"); letrero(f ? String(f.p).padStart(5, "0") : "-----", a + 36, b - 1, 1, f ? CREMA : "#6a5478"); if (f && f.m) letrero(f.m + " M", a + 36, b + 8, 1, VERDE); }
+  const todos = !!mundo, yo = todos && !mundo.yo?.falta && mundo.yo;
+  if (todos) { if (mira === SINFIN) letrero("LOS MEJORES DE SIEMPRE", W / 2, 39, 1, VERDE); if (mundo.ayer) letrero("AYER GANO " + mundo.ayer.n + " CON " + mundo.ayer.p, W / 2, 39, 1, VERDE); if (yo) letrero("TU PUESTO " + yo.i + " DE " + mundo.total + " - " + yo.p + " PUNTOS", W / 2, 137, 1, CREMA); }
+  else if (M2 && (SERVIDOR || Q.has("mundo"))) letrero(buscando ? "BUSCANDO LA TABLA MUNDIAL" : "SIN INTERNET - PUNTAJES DE ESTE EQUIPO", W / 2, 39, 1, LILA);
+  for (let i = 0; i < LISTA; i++) { const f = (todos ? mundo.hoy : filas(mira))[i], a = i < 5 ? 84 : 238, b = M2 ? 50 + i % 5 * 17 : 58 + i % 5 * 18; if ((todos ? yo && i === yo.i - 1 : i === nuevoPuesto) && !parpadea()) continue;
+    if (mira === SINFIN) { const u = String(f ? f.p : "").length > 5; if (todos) letrero(String(i + 1).padStart(2, " ") + " " + (f ? f.n + " " + String(f.p).padStart(5, "0") : "--- -----"), a, b + (u ? 3 : 0), u ? 1 : 2, f ? COLOR[i] : "#6a5478"); else { letrero(String(i + 1).padStart(2, " ") + " " + (f ? f.n : "---"), a - 30, b, 2, f ? COLOR[i] : "#6a5478"); letrero(f ? String(f.p).padStart(5, "0") : "-----", a + 36, b - 1, 1, f ? CREMA : "#6a5478"); if (f && f.m) letrero(f.m + " M", a + 36, b + 8, 1, VERDE); } }
     else letrero(String(i + 1).padStart(2, " ") + " " + (f ? f.n + " " + String(f.p).padStart(5, "0") : "--- -----"), a, b, 2, f ? COLOR[i] : "#6a5478"); }
   fila(botones(), 148, 116);
 }
 function iniciales() {
-  paisaje("noche", 200); velo(.72); const i = g.dia && global() && mundo.yo ? mundo.yo.i - 1 : puesto(rutaHoy(), g.puntos);
+  paisaje("noche", 200); velo(.72); const i = global()?.yo ? global().yo.i - 1 : puesto(rutaHoy(), g.puntos);
   letrero(rechazo ? "ELIGE OTRAS LETRAS" : i ? "PUESTO " + (i + 1) : "NUEVO RECORD", W / 2, 10, 3, "#ffd83c"); letrero(g.puntos + " PUNTOS", W / 2, 40, 2, CREMA);
   letras.forEach((c, k) => {
     const a = 100 + k * 60, si = k === cursor; if (si) { flecha(a - 5, 62, "arriba", VERDE); flecha(a - 5, 122, "abajo", VERDE); }
@@ -647,8 +718,7 @@ function iniciales() {
 }
 function final() {
   paisaje("noche", 0); recicladora(META()); sombra(RX, 44, 0); quieto(); velo();
-  velo(.6); letrero("BASURERO LIMPIO", W / 2, 14, 3, TURQ); letrero(g.puntos, W / 2, 46, 5, CREMA); letrero(g.dia ? "PUNTOS - RUTA DEL DIA " + fecha(g.dia) : "PUNTOS", W / 2, 86, 1, CREMA); letrero(guardado(), W / 2, 104, 1, LILA);
-  fila(botones(), 118, 126);
+  velo(.6); resumen("BASURERO LIMPIO", TURQ);
 }
 function carteles() {
   if (g.fin) { velo(); const c = ALTO ? 171 : W / 2 - CORRE / 2; letrero("FIN", c, 60, 10, "#ff5a5a"); letrero(g.puntos, c, 150, 6, "#fff4c4"); if (modo === "juega") letrero(mejor(), W / 2, 208, 2, "#de76ec"); return; }
@@ -701,10 +771,96 @@ function secreto() {
   letrero("DESBLOQUEASTE A " + premio.nombre, W / 2, 106, 1, LILA); letrero(premio.listo ? "ANOTA EL CODIGO - SIRVE EN CUALQUIER EQUIPO" : "ANOTA EL CODIGO - EL PERSONAJE LLEGA PRONTO", W / 2, 120, 1, CREMA);
   marco(100, 138, 120, 28); caja("#8c2a9c", 104, 142, 112, 20); letrero("SEGUIR", W / 2, 145, 2, CREMA); const listo = reloj > 40; zona(90, 132, 140, 40, () => { if (listo) { modo = "final"; reloj = 0; } });
 }
-const VISTAS = { seleccion, codigos, premio: secreto, pausa: enPausa, fin: perdiste, menu, instrucciones, opciones, tabla: puntajes, iniciales, final };
+// ---------- misiones: 3 por dia, iguales para todos. Cada una da 1 ficha; las 3 abren la casilla de la semana. Sirven los tres modos
+// [que se cuenta, cuanto, texto, dibujo]; las que empiezan con ! valen el maximo alcanzado y no la suma
+const MISIONES = [
+  [["lata", 30, "JUNTA 30 LATAS", "lata"], ["platano", 30, "JUNTA 30 PLATANOS", "platano"], ["pescado", 14, "JUNTA 14 PESCADOS", "pescado"], ["pieza", 80, "JUNTA 80 BASURAS", "platano"], ["metro", 600, "CORRE 600 METROS", "robot"], ["poder", 4, "USA 4 PODERES", "iman"]],
+  [["villano", 2, "VENCE A 2 VILLANOS", "vil_raton1"], ["dorada", 10, "JUNTA 10 LATAS DORADAS", "dorada"], ["nivel", 2, "COMPLETA 2 NIVELES", "robot"], ["!racha", 3, "LLEGA AL MULTIPLICADOR X3", "lata"], ["pieza", 160, "JUNTA 160 BASURAS", "pescado"], ["metro", 1200, "CORRE 1200 METROS", "robot"], ["tapa", 7, "TAPA 7 CAÑONES", "vil_mosca1"]],
+  [["limpioV", 1, "VENCE A UN VILLANO SIN GOLPES", "vil_esmog1"], ["limpioN", 1, "COMPLETA UN NIVEL SIN GOLPES", "robot"], ["!racha", 4, "LLEGA AL MULTIPLICADOR X4", "dorada"], ["villano", 4, "VENCE A 4 VILLANOS", "vil_bolsa1"], ["!puntos", 12000, "HAZ 12000 PUNTOS DE UNA VEZ", "dorada"]]];
+const CAMINO = [["iman"], ["ficha", 2], ["doble"], ["ficha", 2], ["reint"], ["vida"], ["ficha", 5]], PREMIOS = { vida: "VIDA EXTRA", iman: "IMAN AL PARTIR", doble: "PUNTOS X2", reint: "REINTENTO" };
+function deHoy(d = hoy()) { const n = Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5), usadas = []; return MISIONES.map((l, i) => { let k = (n * [1, 3, 2][i] + i) % l.length; while (usadas.includes(l[k][0])) k = (k + 1) % l.length; usadas.push(l[k][0]); return l[k]; }); }
+let mis = null, avisoM = 0, ganaste = null;
+const guardaM = () => guarda("tarrito_misiones", mis), lista = i => (mis.n[deHoy(mis.d)[i][0]] || 0) >= deHoy(mis.d)[i][1];
+function M() {                                      // lo guardado; al cambiar el dia cobra solo lo que quedo listo y parte de nuevo
+  const ent = v => Number.isInteger(v) && v > 0 ? Math.min(v, 99) : 0;
+  if (!mis) { const l = lee("tarrito_misiones", null) || {}; mis = { d: l.d || hoy(), n: l.n || {}, c: [0, 1, 2].map(i => !!(l.c && l.c[i])), camino: Math.min(7, ent(l.camino)), hecho: !!l.hecho, fichas: ent(l.fichas), premios: Object.fromEntries(Object.keys(PREMIOS).map(k => [k, ent(l.premios && l.premios[k])])), usados: l.usados || {} }; }
+  if (mis.d !== hoy()) { [0, 1, 2].forEach(i => { if (!mis.c[i] && lista(i)) cobraYa(i); }); Object.assign(mis, { d: hoy(), n: {}, c: [false, false, false], hecho: false, usados: {}, camino: mis.camino % 7 }); guardaM(); }
+  return mis;
+}
+function cobraYa(i) {
+  mis.c[i] = true; mis.fichas = Math.min(99, mis.fichas + 1); if (mis.hecho || mis.c.includes(false)) return null;
+  const [q, n] = CAMINO[mis.camino]; mis.camino++; mis.hecho = true; if (q === "ficha") mis.fichas = Math.min(99, mis.fichas + n); else mis.premios[q]++; return q === "ficha" ? "+" + n + " FICHAS" : PREMIOS[q];
+}
+function cobra(i) { const m = M(); if (m.c[i] || !lista(i)) return pip(200, 120, .12); const p = cobraYa(i); guardaM(); reloj = 0; if (p) { ganaste = { p, t: 240, q: CAMINO[m.camino - 1][0] }; SONIDO.nivel(); } else SONIDO.racha(); }
+const porCobrar = () => { const m = M(); return [0, 1, 2].filter(i => !m.c[i] && lista(i)).length; };
+function suma(k, v) { const m = M(), antes = [0, 1, 2].map(lista); m.n[k] = k[0] === "!" ? Math.max(m.n[k] || 0, v) : (m.n[k] || 0) + v; if ([0, 1, 2].some(i => !antes[i] && lista(i))) { avisoM = 150; [784, 988, 1319].forEach((f, i) => setTimeout(() => pip(f, f, .12), 150 + i * 90)); guardaM(); } }
+function cuentaM(e) {
+  if (g.guia >= 0) return; const v = g.vistoM ??= { bolsa: { platano: 0, lata: 0, pescado: 0, dorada: 0 }, m: 0 };
+  if (e === "traga" || e === "racha") { for (const k in g.bolsa) { const d = g.bolsa[k] - v.bolsa[k]; if (d) { v.bolsa[k] = g.bolsa[k]; suma(k, d); suma("pieza", d); partida.basura += d; } } partida.racha = Math.max(partida.racha, g.racha); suma("!racha", Reglas.multiplica(g)); suma("!puntos", g.puntos); }
+  const m = Math.floor((g.mundo - g.pelea) / Reglas.METRO); if (m > v.m) { suma("metro", m - v.m); v.m = m; }
+  if (e === "usa" || e === "grito") suma("poder", 1); if (e === "tapa") suma("tapa", 1);
+  if (e === "jefe") v.limpio = true; if (e === "golpe") v.limpio = false; if (e === "averia") { suma("villano", 1); if (v.limpio) suma("limpioV", 1); }
+  if (e === "nivel") { suma("nivel", 1); suma("!puntos", g.puntos); if (!g.golpeado) suma("limpioN", 1); }
+  if (["fin", "nivel", "averia"].includes(e)) guardaM();
+}
+// ---------- intentos: 3 gratis al dia en Del dia y 3 en Sin fin; despues, 1 ficha cada uno. Ruta es para practicar y no tiene limite
+const GRATIS = 3, quedan = (t = tipo) => Math.max(0, GRATIS - (M().usados[t] || 0)); let llevo = "";
+function irIntentos() { modo = "intentos"; filaSel = 2; botonSel = 1; reloj = 0; if (llevo && !M().premios[llevo]) llevo = ""; }
+function irMisiones() { modo = "misiones"; M(); elegido = Math.max(0, [0, 1, 2].findIndex(i => !mis.c[i] && lista(i))); if (!porCobrar()) elegido = 3; reloj = 0; ganaste = null; pip(440, 880, .1); }
+function otroPremio(d) { const l = ["", "vida", "iman", "doble"].filter(k => !k || M().premios[k] > 0); if (l.length < 2) return pip(200, 120, .12); llevo = gira(l, l.includes(llevo) ? llevo : "", d); pip(520, 780, .08); }
+function parte() {
+  const m = M(), libre = quedan() > 0; if (!libre && !m.fichas) return irMisiones();
+  if (libre) m.usados[tipo] = (m.usados[tipo] || 0) + 1; else m.fichas--; const ayuda = tipo === SINFIN && m.premios[llevo] > 0 ? llevo : ""; if (ayuda) m.premios[ayuda]--; llevo = ""; guardaM(); pip(660, 1320, .15); empezar("juega", 0, undefined, tipo, ayuda);
+}
+// ---------- dibujos de las misiones
+const panel = (a, b, w, h, c = "#3a2448", f = "#22142c") => { caja("#160c1c", a, b, w, h); caja(c, a + 1, b + 1, w - 2, h - 2); caja(f, a + 2, b + 2, w - 4, h - 4); }, izq = (t, a, b, e, c) => letrero(t, a + (String(t).length * 6 - 1) * e / 2, b, e, c);
+function ficha(a, b, r = 7) {
+  const disco = (q, c) => { for (let y = -q; y <= q; y++) { const w = Math.round(Math.sqrt(q * q + q - y * y)); caja(c, a - w, b + y, 2 * w + 1, 1); } }; disco(r, "#160c1c"); disco(r - 1, "#c47a10"); disco(r - 2, "#ffd83c");
+  const e = Math.max(1, Math.floor(r / 6)); caja("#c47a10", a - 2 * e, b - 3 * e, 5 * e, e); caja("#c47a10", a - 3 * e, b - 2 * e, 7 * e, e); caja("#c47a10", a - 2 * e, b, 5 * e, 3 * e); caja("#fff6b0", a - r + 4, b - 2, 1, 4);
+}
+function corazon(a, b) { const f = ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"], p = (c, d, l) => f.forEach((s, j) => [...s].forEach((q, i) => { if (+q) caja(c, a + i * 2 - 7 - d, b + j * 2 - 6 - d, l, l); })); p("#160c1c", 1, 4); p("#ff5a5a", 0, 2); caja("#fff", a - 4, b - 3, 2, 2); }
+function insignia(q, a, b) { if (q === "iman") x.drawImage(I.mini_iman, Math.round(a - I.mini_iman.width / 2), Math.round(b - I.mini_iman.height / 2)); if (q === "ficha") ficha(a, b, 8); if (q === "doble") letrero("X2", a, b - 7, 2, "#ff9c4a"); if (q === "reint") { x.drawImage(I.vida14, Math.round(a - 9), Math.round(b - 8)); flecha(a + 3, b - 2, "der", VERDE); } if (q === "vida") corazon(a, b); }
+function saldo() { const t = "X" + M().fichas; caja("#160c1c", 266 - (t.length > 2 ? 10 : 0), 3, 50 + (t.length > 2 ? 10 : 0), 18); ficha(276 - (t.length > 2 ? 10 : 0), 12, 7); izq(t, 287 - (t.length > 2 ? 10 : 0), 5, 2, "#ffd83c"); }
+function dibujaDoble() { for (const [n, w, h, e] of [["doble", 26, 18, 2], ["mini_doble", 24, 16, 2]]) { const c = document.createElement("canvas"), antes = x; c.width = w; c.height = h; x = c.getContext("2d"); letrero("X2", w / 2, (h - 14) / 2, e, "#ff9c4a"); x = antes; I[n] = c; } }
+function misiones() {
+  const m = M(), mira = m.hecho ? m.camino - 1 : m.camino; paisaje("tarde", 200); velo(.78); letrero("MISIONES", W / 2, 5, 2, TURQ); saldo();
+  deHoy().forEach(([k, d, t, dib], i) => {
+    const b = 25 + i * 27, n = Math.min(d, m.n[k] || 0), ok = n >= d, ya = m.c[i], si = elegido === i, s = I[dib], e = Math.min(19 / s.height, 26 / s.width); panel(10, b, 300, 25, si ? CREMA : ok ? VERDE : "#6a5478", ok ? "#1c3a2c" : "#22142c");
+    x.drawImage(s, Math.round(28 - s.width * e / 2), Math.round(b + 12.5 - s.height * e / 2), Math.round(s.width * e), Math.round(s.height * e)); izq(t, 46, b + 5, 1, ok ? VERDE : CREMA); caja("#160c1c", 46, b + 15, 134, 6); caja(ok ? VERDE : "#ffd83c", 47, b + 16, Math.round(132 * n / d), 4); izq(n + "/" + d, 184, b + 14, 1, CREMA);
+    if (ya) letrero("LISTA", 279, b + 9, 1, VERDE); else if (ok) { caja("#8c2a9c", 252, b + 4, 54, 17); if (parpadea()) letrero("COBRAR", 279, b + 9, 1, CREMA); } else { ficha(270, b + 12, 7); izq("+1", 281, b + 6, 2, "#ffd83c"); }
+    zona(10, b - 1, 300, 27, () => { elegido = i; cobra(i); });
+  });
+  if (ganaste && ganaste.t-- > 0) letrero("GANASTE " + ganaste.p, W / 2, 109, 1, "#ffd83c"); else letrero(m.hecho ? (m.camino > 6 ? "SEMANA COMPLETA - MAÑANA PARTE OTRA" : "LISTO POR HOY - MAÑANA HAY 3 NUEVAS") : "LAS 3 DE HOY ABREN LA CASILLA DE LA SEMANA", W / 2, 109, 1, LILA);
+  caja("#6a5478", 30, 133, 260, 2); caja(VERDE, 30, 133, Math.round(43.3 * Math.min(6, m.camino)), 2);
+  CAMINO.forEach(([q, n], i) => {
+    const a = Math.round(30 + i * 43.3), h = i < m.camino, y = i === mira, r = i === 6 ? 17 : 14, brilla = ganaste && ganaste.t > 0 && y && Math.floor(ganaste.t / 8) % 2; panel(a - r, 134 - r, 2 * r, 2 * r, brilla ? CREMA : h ? VERDE : y ? "#ffd83c" : "#6a5478", h ? "#1c3a2c" : y ? "#5a2068" : "#22142c");
+    x.globalAlpha = h && !y ? .45 : 1; if (i === 6) { ficha(a - 6, 136, 7); ficha(a + 6, 136, 7); } insignia(q, a, i === 6 ? 130 : q === "ficha" ? 132 : 134); if (n) letrero("+" + n, a + (i === 6 ? 0 : 5), i === 6 ? 141 : 137, 1, CREMA); x.globalAlpha = 1; if (h && !y) letrero("OK", a, 131, 1, VERDE);
+    letrero(y ? "HOY" : i + 1, a, i === 6 ? 153 : 150, 1, y ? "#ffd83c" : h ? VERDE : "#8a6e94");
+  });
+  marco(85, 161, 150, 19); if (elegido === 3) caja("#8c2a9c", 89, 165, 142, 11); letrero("VOLVER", W / 2, 167, 1, CREMA); zona(80, 160, 160, 20, irMenu);
+}
+function intentos() {
+  const m = M(), n = quedan(), sf = tipo === SINFIN; paisaje("tarde", 200); velo(.72); letrero("ELIGE TU JUEGO", W / 2 - 10, 5, 2, TURQ); pestañas(); saldo();
+  panel(12, 61, 144, 86, TURQ); letrero("INTENTOS DE HOY", 84, 67, 1, CREMA); const s = I.robot; for (let i = 0; i < GRATIS; i++) { x.globalAlpha = i < n ? 1 : .22; x.drawImage(s, 34 + i * 36, 79, Math.round(s.width * .52), Math.round(s.height * .52)); x.globalAlpha = 1; }
+  letrero(n ? n === 1 ? "TE QUEDA 1 GRATIS" : "TE QUEDAN " + n + " GRATIS" : "YA USASTE LOS " + GRATIS + " GRATIS", 84, 121, 1, n ? VERDE : "#ff8a7a"); letrero(n ? "DESPUES, 1 FICHA" : m.fichas ? "ESTE CUESTA 1 FICHA" : "GANALAS EN MISIONES", 84, 133, 1, "#ffd83c");
+  panel(164, 61, 144, 86, sf && filaSel === 1 ? CREMA : "#6a5478");
+  if (!sf) { letrero("SIN AYUDAS", 236, 67, 1, CREMA); letrero("TODOS CORREN IGUAL", 236, 86, 1, "#b894b8"); letrero("EN LA TABLA MUNDIAL", 236, 97, 1, "#b894b8"); letrero("LOS PREMIOS SE USAN", 236, 116, 1, VERDE); letrero("EN SIN FIN", 236, 127, 1, VERDE); }
+  else {
+    const hay = ["vida", "iman", "doble"].filter(k => m.premios[k] > 0); letrero("PARTIR CON UN PREMIO", 236, 67, 1, CREMA); if (hay.length) { flecha(174, 88, "izq", VERDE); flecha(287, 88, "der", VERDE); }
+    if (llevo) { insignia(llevo, 236, 93); letrero(PREMIOS[llevo], 236, 108, 1, VERDE); letrero("TIENES " + m.premios[llevo], 236, 119, 1, "#b894b8"); } else { letrero(hay.length ? "NINGUNO" : "NO TIENES", 236, 88, 2, "#b894b8"); letrero(hay.length ? "TOCA LAS FLECHAS" : "SE GANAN EN MISIONES", 236, 112, 1, "#b894b8"); }
+    letrero("REINTENTOS " + m.premios.reint, 236, 134, 1, m.premios.reint ? VERDE : "#8a6e94"); zona(164, 61, 72, 86, () => { filaSel = 1; otroPremio(-1); }); zona(236, 61, 72, 86, () => { filaSel = 1; otroPremio(1); });
+  }
+  [["VOLVER", irSeleccion], [n || m.fichas ? "JUGAR" : "MISIONES", parte]].forEach(([t, f], i) => { const a = 12 + i * 150, si = filaSel === 2 && botonSel === i, paga = i && !n && m.fichas; marco(a, 151, 146, 26); if (si) caja("#8c2a9c", a + 4, 155, 138, 18); if (paga) ficha(a + 26, 164, 7); if (!si || parpadea()) letrero(t, a + 73 + (paga ? 10 : 0), 157, 2, si ? CREMA : "#d0b0d0"); zona(a, 149, 146, 31, f); });
+}
+function continuar() {
+  const m = M(), r = m.premios.reint > 0, listo = reloj > 30; escena(); velo(.74); letrero("CONTINUAR?", W / 2, 14, 4, "#ffd83c", "#7a1420"); letrero(Math.max(0, 9 - Math.floor(reloj / 60)), W / 2, 50, 7, CREMA); letrero("SIGUES DONDE CAISTE, CON 1 VIDA", W / 2, 110, 1, VERDE);
+  [[r ? "USAR REINTENTO" : "USAR 1 FICHA", sigueYa], ["TERMINAR", aFin]].forEach(([t, f], i) => { const a = i ? 186 : 34, w = i ? 100 : 144, si = elegido === i; marco(a, 126, w, 28); if (si) caja("#8c2a9c", a + 4, 130, w - 8, 20); if (!i && !r) ficha(a + 24, 140, 7); else if (!i) insignia("reint", a + 20, 140); letrero(t, a + w / 2 + (i ? 0 : 12), 137, 1, si ? CREMA : "#d0b0d0"); zona(a - 4, 122, w + 8, 36, () => { if (listo) f(); }); });
+  letrero(r ? "TIENES " + m.premios.reint + (m.premios.reint > 1 ? " REINTENTOS" : " REINTENTO") : "TIENES " + m.fichas + (m.fichas > 1 ? " FICHAS" : " FICHA"), W / 2, 163, 1, "#ffd83c");
+}
+const VISTAS = { misiones, intentos, continuar, seleccion, codigos, premio: secreto, pausa: enPausa, fin: perdiste, menu, instrucciones, opciones, tabla: puntajes, iniciales, final };
 const pantalla = () => { medida(); zonas = []; if (VISTAS[modo]) VISTAS[modo](); else {
-  const m = tiembla ? Math.ceil(tiembla / 5) : 0;
-  x.save(); x.translate(CORRE + (m ? (tiembla % 4 < 2 ? m : -m) : 0), (ALTO ? -8 : 0) + (m && tiembla % 3 ? 1 : 0)); pintar(g); x.restore(); if (tiembla > 13) { x.globalAlpha = .35; caja("#ff3a3a", 0, 0, W, H); x.globalAlpha = 1; }
+  const m = tiembla && conSacude ? Math.ceil(tiembla / 5) : 0;
+  x.save(); x.translate(CORRE + (m ? (tiembla % 4 < 2 ? m : -m) : 0), (ALTO ? -8 : 0) + (m && tiembla % 3 ? 1 : 0)); pintar(g); if (avisoM > 0 && modo === "juega") { avisoM--; const a = 14 + 9 * Math.min(0, avisoM - 14, 136 - avisoM); caja("#160c1c", a, 54, 112, 17); caja(VERDE, a, 54, 112, 1); caja(VERDE, a, 70, 112, 1); letrero("MISION COMPLETA", a + 56, 59, 1, VERDE); } x.restore(); if (tiembla > 13) { x.globalAlpha = .35; caja("#ff3a3a", 0, 0, W, H); x.globalAlpha = 1; }
   x.save(); x.translate(CORRE, ALTO ? -8 : 0); carteles(); x.restore(); } };
 let ultimo = 0, resto = 0;
 function cuadro(t) { resto = Math.min(100, resto + t - ultimo); ultimo = t; while (resto >= 1000 / 60) { avanzar(); resto -= 1000 / 60; } pantalla(); musica(); requestAnimationFrame(cuadro); }
@@ -712,13 +868,13 @@ function cuadro(t) { resto = Math.min(100, resto + t - ultimo); ultimo = t; whil
 // cada dibujo se reintenta hasta 5 veces: con mala señal no se cae el juego entero
 let cargados = 0; const avance = () => { cargados++; caja("#0b070f", 0, 0, W, H); letrero("CARGANDO", W / 2, 76, 2, CREMA); caja("#3a1c4c", 100, 100, 120, 6); caja(TURQ, 100, 100, Math.round(120 * cargados / NOMBRES.length), 6); };
 Promise.all(NOMBRES.map(n => new Promise((ok, mal) => { const i = I[n] = new Image(); let v = 0; i.onload = () => { avance(); ok(); }; i.onerror = () => ++v < 5 ? setTimeout(() => { i.src = "img/" + n + ".png?r=" + v; }, 300 * v) : mal(n); i.src = "img/" + n + ".png"; }))).then(() => {
-  TV ? empezar("demo") : irMenu();
+  dibujaDoble(); TV ? empezar("demo") : irMenu();
   if (FOTO) {                    // ?foto=semilla&quiero=condicion : cuadro fijo para revisar
     const NV = +(Q.get("nivel") ?? -1); modo = "demo"; reloj = 1;
     if (VISTAS[Q.get("quiero")]) {
       g = Q.get("quiero") === "fin" ? Object.assign(Reglas.nuevo(1, 0), { puntos: 5670 }) : { puntos: 5670 }; modo = Q.get("quiero"); enRed = false; tras = Q.has("yo"); if (tras) guarda("tarrito_letras", "KAR"); if (Q.has("propia")) largo = [250, 400, 700]; elegido = +(Q.get("sel") || 0); pagina = elegido % 4; cursor = 1; letras = [..."KAR"]; clave = Q.get("clave") || ""; premio = PERSONAJES[+(Q.get("sel") || 1)]; if (Q.has("pj")) { abiertos = ["dorado"]; personaje = Q.get("pj"); } nuevoPuesto = 3;
       tabla = { NORMAL: [["BOR", 8450], ["KAR", 7925], ["MAP", 6610], ["TLA", 5400], ["BOR", 4120], ["KAR", 3055], ["LAT", 1870]].map(([n, p]) => ({ n, p })) }; if (Q.has("mundo")) { const q = Q.get("mundo"); mira = DIA; nuevoPuesto = -1; g.dia = hoy(); g.puntos = q === "3" ? 27450 : 19320; tabla[DIA] = [["KAR", 19320], ["BOR", 16205]].map(([n, p]) => ({ n, p, d: hoy() }));
-        if (q !== "no") mundo = { dia: hoy(), hoy: [["LUZ", 34120], ["MAX", 31875], ["KAR", 27450], ["TOM", 26990], ["SOL", 25300], ["BOR", 24115], ["ANA", 23870], ["PIA", 22040], ["LEO", 21765], ["GAB", 20910]].map(([n, p]) => ({ n, p })), total: 230, yo: { i: q === "3" ? 3 : 14, p: g.puntos }, ayer: { n: "SOL", p: 35205 } }; }
+        if (q !== "no") mundos[DIA] = { dia: hoy(), hoy: [["LUZ", 34120], ["MAX", 31875], ["KAR", 27450], ["TOM", 26990], ["SOL", 25300], ["BOR", 24115], ["ANA", 23870], ["PIA", 22040], ["LEO", 21765], ["GAB", 20910]].map(([n, p]) => ({ n, p })), total: 230, yo: { i: q === "3" ? 3 : 14, p: g.puntos }, ayer: { n: "SOL", p: 35205 } }; }
       pantalla(); return;
     }
     const RR = Reglas.RX, hay = (g, t, k, d) => g.vidas === 3 && g.cosas.some(c => c.tipo === t && c.carril === k && Math.abs(c.x + c.w / 2 - RR) < d);
