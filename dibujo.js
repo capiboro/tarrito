@@ -10,7 +10,7 @@ function medida() { grande(!VISTAS[modo]); if (lienzo.width !== W) { lienzo.widt
 const NOMBRES = ["robot_espia", "robot_cerrado", "vida12", "vida14", "platano", "lata", "pescado", "dorada", "iman", "escudo", "grito", "muerto", "flor", "robot", "robot_cuerpo", "robot_tapa", "casa", "titulo", ...["raton", "mosca", "bolsa", "esmog"].flatMap(v => ["vil_" + v + 1, "vil_" + v + 2, "vil_" + v + 3, "cam_" + v, "cam_" + v + "_r", "nave_" + v + 1, "nave_" + v + 2]), "rata1", "rata2", "resorte1", "resorte2", "avion1", "avion2", "papel1", "papel2", "papel3", "panal1", "panal2", "monton", "bolsita1", "bolsita2", "gigante", "nube1", "nube2", "nube3", "columna", "bolsa1", "bolsa2", "humo", ...["iman", "grito", "muerto"].map(n => "mini_" + n), ...["robot", "mapache", "tlacuache"].flatMap(p => [p + "_lanza1", p + "_lanza2"]), "giro", "robot_feliz3", "robot_salto", ...["mapache", "tlacuache"].flatMap(p => ["quieto", "c1", "c2", "c3", "c4", "c5", "c6", "baja1", "baja2", "salta", "golpe", "muerto", "feliz"].map(n => p + "_" + n)), "reciclaje", ...["dia", "tarde", "noche"].flatMap(h => ["cielo", "ciudad", "cerros", "suelo", "cielog", "tierra"].map(c => "fondo_" + c + "_" + h)), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => "neumatico" + i),
   ...[1, 2, 3, 4].flatMap(i => ["perro" + i, "vuela" + i]), ...[1, 2, 3, 4, 5, 6, 7].map(i => "calico" + i), "acecha2", "acecha3", ...[1, 2, 3, 4, 5, 6].flatMap(i => ["cuerpo", "tapa", "dolor"].map(p => "corre" + i + "_" + p))];
 /* imagenes ["robot_espia","robot_cerrado","vida12","vida14","platano","lata","pescado","dorada","iman","escudo","grito","muerto","flor","robot","robot_cuerpo","robot_tapa","casa","titulo","vil_raton1","vil_raton2","vil_raton3","cam_raton","cam_raton_r","nave_raton1","nave_raton2","vil_mosca1","vil_mosca2","vil_mosca3","cam_mosca","cam_mosca_r","nave_mosca1","nave_mosca2","vil_bolsa1","vil_bolsa2","vil_bolsa3","cam_bolsa","cam_bolsa_r","nave_bolsa1","nave_bolsa2","vil_esmog1","vil_esmog2","vil_esmog3","cam_esmog","cam_esmog_r","nave_esmog1","nave_esmog2","rata1","rata2","resorte1","resorte2","avion1","avion2","papel1","papel2","papel3","panal1","panal2","monton","bolsita1","bolsita2","gigante","nube1","nube2","nube3","columna","bolsa1","bolsa2","humo","mini_iman","mini_grito","mini_muerto","robot_lanza1","robot_lanza2","mapache_lanza1","mapache_lanza2","tlacuache_lanza1","tlacuache_lanza2","giro","robot_feliz3","robot_salto","mapache_quieto","mapache_c1","mapache_c2","mapache_c3","mapache_c4","mapache_c5","mapache_c6","mapache_baja1","mapache_baja2","mapache_salta","mapache_golpe","mapache_muerto","mapache_feliz","tlacuache_quieto","tlacuache_c1","tlacuache_c2","tlacuache_c3","tlacuache_c4","tlacuache_c5","tlacuache_c6","tlacuache_baja1","tlacuache_baja2","tlacuache_salta","tlacuache_golpe","tlacuache_muerto","tlacuache_feliz","reciclaje","fondo_cielo_dia","fondo_ciudad_dia","fondo_cerros_dia","fondo_suelo_dia","fondo_cielog_dia","fondo_tierra_dia","fondo_cielo_tarde","fondo_ciudad_tarde","fondo_cerros_tarde","fondo_suelo_tarde","fondo_cielog_tarde","fondo_tierra_tarde","fondo_cielo_noche","fondo_ciudad_noche","fondo_cerros_noche","fondo_suelo_noche","fondo_cielog_noche","fondo_tierra_noche","neumatico0","neumatico1","neumatico2","neumatico3","neumatico4","neumatico5","neumatico6","neumatico7","perro1","vuela1","perro2","vuela2","perro3","vuela3","perro4","vuela4","calico1","calico2","calico3","calico4","calico5","calico6","calico7","acecha2","acecha3","corre1_cuerpo","corre1_tapa","corre1_dolor","corre2_cuerpo","corre2_tapa","corre2_dolor","corre3_cuerpo","corre3_tapa","corre3_dolor","corre4_cuerpo","corre4_tapa","corre4_dolor","corre5_cuerpo","corre5_tapa","corre5_dolor","corre6_cuerpo","corre6_tapa","corre6_dolor"] */
-const EDICION = "9";                               // sube en cada publicacion, igual que version.txt y los ?v= de index.html
+const EDICION = "10";                               // sube en cada publicacion, igual que version.txt y los ?v= de index.html
 const I = {};
 const caja = (c, a, b, w, h, k) => { (k || x).fillStyle = c; (k || x).fillRect(Math.round(a), Math.round(b), w, h); };
 // tv=1: 16:9 corrido a la derecha, porque el marco tapa el borde izquierdo. tv=alto: solo 202 px de ancho, para una pantalla casi cuadrada
@@ -96,7 +96,11 @@ function mueveCubos() { for (const c of cubos) c.t++; cubos = cubos.filter(c => 
 let vuelos = [];                                   // basura en el aire, del robot al embudo
 const META = () => RX + 42, EMBUDO = [48, 22];               // donde queda el punto de reciclaje al llegar; boca del embudo dentro del dibujo
 const metaX = g => META() + (g.meta - g.mundo) * K;
+let polvo = [], pisaba = true;
 function efectos(g) {
+  if (g.suelo && !pisaba && g.etapa === "corre") for (let i = 0; i < 10; i++) { const d = i % 2 ? 1 : -1, n = i >> 1; polvo.push({ x: RX + d * (8 + n * 3), y: PISO + 2 - n % 2 * 2, vx: d * (1.7 + n * .5), vy: -.5 - n * .24, r: 14 - n * 1.5, t: 0 }); }
+  if (g.suelo && !pisaba && g.etapa === "corre") SONIDO.cae();
+  pisaba = g.suelo; for (const p of polvo) { p.t++; p.x += p.vx - g.vel * .35; p.y += p.vy; p.vx *= .91; p.vy *= .93; } polvo = polvo.filter(p => p.t < 28);
   for (const e of g.eventos) if (e === "entrega") { vuelos.push({ s: I[g.vuelan], t: 0 }); cubos.push({ k: COLOR_CUBO[g.vuelan], t: -44 }); }
   for (const v of vuelos) v.t++; vuelos = vuelos.filter(v => v.t < 30);
 }
@@ -227,13 +231,13 @@ function paisaje(h, m) {
   mover(I["fondo_cerros_" + h], m * .3 * K, PISO - 7 - I["fondo_cerros_" + h].height); mover(I[(lejos ? "fondo_tierra_" : "fondo_suelo_") + h], m * K, PISO - 7);
 }
 // las 2 casillas de poderes, detras del robot; brillan cuando conviene usarlas y se apagan si hay otro poder andando
-const CASILLA = i => [199 + i * 43, 241, 39, 26];
+const CASILLA = i => tactil ? [352 + i * 63, 242, 57, 26] : [199 + i * 43, 241, 39, 26];      // en el celular, grandes y a la derecha
 function casillas(g) {
   const animal = g.cosas.some(c => Reglas.ANIMALES.includes(c.tipo) && !c.huye);
   g.casillas.forEach((t, i) => {
     const [a, b, w, h] = CASILLA(i), espera = t && t !== "grito" && g.poder, late = t && !espera && (animal || !["grito", "muerto"].includes(t)) && Math.floor(g.t / 8) % 2;
     x.globalAlpha = t ? 1 : .4; caja("#160c1c", a, b, w, h); caja(!t ? "#6a5478" : late ? "#ffd83c" : TURQ, a + 1, b + 1, w - 2, h - 2); caja("#2a1836", a + 2, b + 2, w - 4, h - 4);
-    if (t) { x.globalAlpha = espera ? .35 : 1; const s = I["mini_" + t]; x.drawImage(s, Math.round(a + w / 2 - s.width / 2), Math.round(b + h / 2 - s.height / 2)); }
+    if (t) { x.globalAlpha = espera ? .35 : 1; const s = I[tactil ? t : "mini_" + t], e = Math.min(1, (h - 4) / s.height); x.drawImage(s, Math.round(a + w / 2 - s.width * e / 2), Math.round(b + h / 2 - s.height * e / 2), Math.round(s.width * e), Math.round(s.height * e)); }
     x.globalAlpha = 1; if (t && !tactil && modo === "juega") letrero(i + 1, i ? a + w + 5 : a - 4, b + 9, 1, CREMA);
   });
 }
@@ -253,13 +257,14 @@ function pintar(g) {
     if (g.etapa === "corre" && !(!g.sinfin && g.jefe)) letrero(Reglas.metros(g) + " M", 240, 30, 2, "#fff4c4"); else if (g.jefe && g.jefe.tapados && !g.jefe.gana) letrero(VILLANOS[g.villano].nombre, 240, 30, 1, "#ff9c4a");
   }
   sombra(RX, 44, g.y * K); for (const c of g.cosas) { const alto = c.clase === "peligro" ? c.alza || 0 : Reglas.PISO - c.y - c.h; if (alto < 70) sombra((c.x + c.w / 2) * K, c.w * (c.clase === "peligro" ? 1.1 : 1.5), Math.max(0, alto * K)); }
-  if (modo !== "demo" && g.nivel >= 0 && g.etapa === "corre") casillas(g);
-  camion(g); nave(g); for (const c of g.cosas) if (c.clase !== "peligro") cosa(c, g);
-  robot(g); for (const c of g.cosas) if (c.clase === "peligro") cosa(c, g);
+  camion(g); if (modo !== "demo" && g.nivel >= 0 && g.etapa === "corre") casillas(g); nave(g); for (const c of g.cosas) if (c.clase !== "peligro") cosa(c, g);
+  robot(g);
+  for (const p of polvo) { const r = Math.max(2, Math.round(p.r * (1 - p.t / 40))), h = Math.max(1, r >> 2); x.globalAlpha = Math.min(1, 2 * (1 - p.t / 28)); caja("#7a4430", p.x - r / 2, p.y - r + h, r, r - 2 * h + 1); caja("#ecc094", p.x - r / 2 + h, p.y - r, r - 2 * h, r); caja("#ecc094", p.x - r / 2, p.y - r + h, r, r - 2 * h); caja("#fff0d0", p.x - r / 2 + h, p.y - r, Math.max(1, r - 2 * h - 1), h); } x.globalAlpha = 1;
+  for (const c of g.cosas) if (c.clase === "peligro") cosa(c, g);
   volando(); cargando(g);
   for (const t of trozos) x.drawImage(t.s, Math.round(t.x), Math.round(t.y));
   if (chispa) x.drawImage(I.humo, RX + 8, py(Reglas.PISO - g.y) - 38);
-  for (const a of g.avisos) if (TV) texto(a.txt, a.x * K, py(a.y), 4, "#96ff8c"); else letrero(a.txt, a.x * K + 10, py(a.y), 1, a.txt === "LLENO" ? "#ff8a7a" : "#96ff8c");
+  for (const a of g.avisos) if (TV) texto(a.txt, a.x * K, py(a.y), 4, "#96ff8c"); else letrero(a.txt, a.x * K + 34, py(a.y) - 10, 2, a.txt === "LLENO" ? "#ff8a7a" : +a.txt >= 100 ? "#ffd83c" : "#96ff8c");
   const [vx, vp, vw, vh] = ALTO ? [189, 20, 14, 16] : TV ? [262, 22, 14, 16] : [400, 22, 14, 16];      // en el televisor todo va mas grande y hacia el centro
   for (let i = 0; i < 3; i++) { x.globalAlpha = i < g.vidas ? 1 : .25; x.drawImage(I["vida" + vw], vx + i * vp, ALTO ? 46 : TV ? 18 : 11); x.globalAlpha = 1; }
   if (g.poder && MEJORAS[g.poder]) { const l = vp * 2 + vw, y = (ALTO ? 49 : TV ? 21 : 15) + vh; caja("#160c1c", vx, y, l, 5); caja(g.poder === "muerto" ? "#ff5a5a" : "#de76ec", vx + 1, y + 1, Math.round((l - 2) * g.poderT / MEJORAS[g.poder]), 3); }
@@ -274,25 +279,26 @@ function nota(f0, f1, t, d, tipo, v, sale) { const o = audio.createOscillator(),
 let salida = null;
 function maestro() {
   if (salida?.context === audio) return salida; const c = audio.createDynamicsCompressor(), v = audio.createGain();
-  c.threshold.value = -24; c.ratio.value = 10; c.attack.value = .003; c.release.value = .15; v.gain.value = 1.3; c.connect(v).connect(audio.destination); return salida = c;
+  c.threshold.value = -24; c.ratio.value = 10; c.attack.value = .003; c.release.value = .15; v.gain.value = 1.18; c.connect(v).connect(audio.destination); return salida = c;
 }
 function pip(f0, f1, d, tipo = "square", v = .05) { if (TV || modo === "demo" || !conSonido || !audio) return; nota(f0, f1, audio.currentTime, d, tipo, v * 5, maestro()); }
-const SONIDO = { salto: () => pip(220, 620, .16), traga: () => pip(520, 1040, .09), mejora: () => { pip(440, 1320, .3); }, golpe: () => pip(300, 60, .3, "sawtooth", .08), entrega: () => pip(660, 1320, .06), llega: () => pip(330, 990, .35), nivel: () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => pip(f, f, .14), i * 110)); }, agacha: () => pip(180, 90, .08, "triangle", .15), escudo: () => pip(900, 300, .2), fin: () => pip(400, 50, .8, "sawtooth", .08), usa: () => pip(330, 1320, .25), nada: () => pip(160, 120, .1), grito: () => { [0, 90, 180].forEach(t => setTimeout(() => pip(620, 980, .1, "sawtooth", .08), t)); }, racha: () => { [660, 880, 1320].forEach((f, i) => setTimeout(() => pip(f, f, .09), i * 60)); }, reversa: () => pip(988, 988, .16, "square", .035), habla: () => { [0, 90, 180, 270].forEach((t, i) => setTimeout(() => pip(150 + i % 2 * 50, 110, .08, "sawtooth", .06), t)); }, jefe: () => { [0, 260].forEach(t => setTimeout(() => pip(196, 185, .22, "sawtooth", .07), t)); }, abre: () => pip(120, 240, .2, "sawtooth", .05), lanza: () => pip(500, 140, .15, "square", .05), huye: () => pip(160, 700, .6, "sawtooth", .05), arma: () => { pip(330, 330, .05); setTimeout(() => pip(440, 440, .07), 70); }, cubo: () => pip(260, 900, .22, "square", .05), tapa: () => { pip(180, 60, .16, "triangle", .2); pip(1400, 900, .07, "square", .04); }, averia: () => { [420, 350, 280, 210, 120].forEach((f, i) => setTimeout(() => pip(f, f * .7, .12, "sawtooth", .07), i * 110)); }, nave: () => { [392, 523, 659, 784].forEach((f, i) => setTimeout(() => pip(f, f, .11), i * 80)); }, guia: () => { [523, 784, 1047].forEach((f, i) => setTimeout(() => pip(f, f, .12), i * 90)); } };
+const ESCALAS = { dia: [72, 74, 76, 79, 81], tarde: [74, 77, 79, 81, 84], noche: [76, 79, 81, 83, 86], jefe: [76, 79, 81, 83, 86] };      // notas que calzan con la cancion de cada nivel
+const SONIDO = { cae: () => pip(170, 70, .07, "triangle", .14), salto: () => pip(220, 620, .16), traga: () => { const e = ESCALAS[cual()] || ESCALAS.dia, n = Math.max(0, g.racha - 1) % 8, f = herz(e[n % 5] + (n > 4 ? 12 : 0)); pip(f, f * 1.5, .1); }, mejora: () => { pip(440, 1320, .3); }, golpe: () => pip(300, 60, .3, "sawtooth", .08), entrega: () => pip(660, 1320, .06), llega: () => pip(330, 990, .35), nivel: () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => pip(f, f, .14), i * 110)); }, agacha: () => pip(180, 90, .08, "triangle", .15), escudo: () => pip(900, 300, .2), fin: () => pip(400, 50, .8, "sawtooth", .08), usa: () => pip(330, 1320, .25), nada: () => pip(160, 120, .1), grito: () => { [0, 90, 180].forEach(t => setTimeout(() => pip(620, 980, .1, "sawtooth", .08), t)); }, racha: () => { [660, 880, 1320].forEach((f, i) => setTimeout(() => pip(f, f, .09), i * 60)); }, reversa: () => pip(988, 988, .16, "square", .035), habla: () => { [0, 90, 180, 270].forEach((t, i) => setTimeout(() => pip(150 + i % 2 * 50, 110, .08, "sawtooth", .06), t)); }, jefe: () => { [0, 260].forEach(t => setTimeout(() => pip(196, 185, .22, "sawtooth", .07), t)); }, abre: () => pip(120, 240, .2, "sawtooth", .05), lanza: () => pip(500, 140, .15, "square", .05), huye: () => pip(160, 700, .6, "sawtooth", .05), arma: () => { pip(330, 330, .05); setTimeout(() => pip(440, 440, .07), 70); }, cubo: () => pip(260, 900, .22, "square", .05), tapa: () => { pip(180, 60, .16, "triangle", .2); pip(1400, 900, .07, "square", .04); }, averia: () => { [420, 350, 280, 210, 120].forEach((f, i) => setTimeout(() => pip(f, f * .7, .12, "sawtooth", .07), i * 110)); }, nave: () => { [392, 523, 659, 784].forEach((f, i) => setTimeout(() => pip(f, f, .11), i * 80)); }, guia: () => { [523, 784, 1047].forEach((f, i) => setTimeout(() => pip(f, f, .12), i * 90)); } };
 
 // ---------- musica: melodias propias, una por nivel. Cada signo es una corchea; "." es silencio y "|" separa compases
 const CANCIONES = {
-  menu: [104, "Am F G Em", "A4 . C5 E5 . D5 C5 . | A4 . C5 F5 . E5 C5 . | B4 . D5 G5 . F5 D5 . | E5 . D5 B4 . G4 B4 ."],
-  dia: [132, "C G Am F C G F G", "E5 . G5 E5 C5 . D5 E5 | D5 . B4 . G4 . B4 D5 | C5 . E5 C5 A4 . B4 C5 | A4 . C5 . F5 E5 D5 C5 | E5 . G5 A5 G5 . E5 . | D5 . G5 . B5 A5 G5 D5 | F5 E5 D5 C5 A4 . C5 . | B4 . D5 . G5 . . ."],
-  tarde: [138, "Dm Bb C A Dm Gm A Dm", "D5 . F5 A5 . G5 F5 E5 | D5 . A#4 . D5 F5 . . | E5 . G5 C6 . A#5 A5 G5 | A5 . E5 . C#5 . E5 . | A5 . F5 D5 . F5 A5 . | A#5 A5 G5 . D5 . G5 . | A5 G5 E5 C#5 . E5 A4 . | D5 . . D5 . F5 D5 ."],
-  noche: [146, "Em C D B Em Am B Em", "E5 . . B4 E5 . G5 . | E5 . C5 . G4 . C5 . | F#5 . . D5 F#5 . A5 . | F#5 . D#5 . B4 . D#5 . | B5 . G5 E5 . G5 B5 . | C6 B5 A5 . E5 . A5 . | B5 A5 F#5 D#5 . F#5 B4 . | E5 . B4 . E5 . . ."],
-  jefe: [168, "Em F Em F Em G F B", "E5 E5 . E5 G5 . E5 . | F5 F5 . F5 A5 . F5 . | E5 E5 . E5 B5 . A5 G5 | F5 . A5 . C6 . A5 F5 | E5 G5 B5 G5 E5 G5 B5 G5 | D5 G5 B5 G5 D5 G5 B5 G5 | F5 A5 C6 A5 F5 A5 C6 A5 | B4 D#5 F#5 B5 . F#5 D#5 ."],
+  menu: [104, "Am F G Em C G Am Em F C G G", "A4 . C5 E5 . D5 C5 . | A4 . C5 F5 . E5 C5 . | B4 . D5 G5 . F5 D5 . | E5 . D5 B4 . G4 B4 . | E5 . G5 . C5 . E5 . | D5 . B4 . G4 . B4 . | C5 . E5 . A4 . C5 . | B4 . . G4 E4 . . . | F4 . A4 . C5 . F5 . | E5 . C5 . G4 . C5 . | D5 . G5 . F5 . D5 . | B4 . . . G4 . B4 ."],
+  dia: [132, "C G Am F C G F G Am F C G Am F G G", "E5 . G5 E5 C5 . D5 E5 | D5 . B4 . G4 . B4 D5 | C5 . E5 C5 A4 . B4 C5 | A4 . C5 . F5 E5 D5 C5 | E5 . G5 A5 G5 . E5 . | D5 . G5 . B5 A5 G5 D5 | F5 E5 D5 C5 A4 . C5 . | B4 . D5 . G5 . . . | A4 . C5 . E5 . C5 A4 | F5 . A5 . G5 F5 E5 . | G5 . E5 . C5 . E5 G5 | D5 . . B4 D5 . G5 . | C5 . E5 . A5 . G5 E5 | A5 . F5 . C5 . F5 A5 | G5 . B5 . A5 G5 F5 D5 | G5 . D5 . B4 . . ."],
+  tarde: [138, "Dm Bb C A Dm Gm A Dm F C Gm Dm Bb F Gm A", "D5 . F5 A5 . G5 F5 E5 | D5 . A#4 . D5 F5 . . | E5 . G5 C6 . A#5 A5 G5 | A5 . E5 . C#5 . E5 . | A5 . F5 D5 . F5 A5 . | A#5 A5 G5 . D5 . G5 . | A5 G5 E5 C#5 . E5 A4 . | D5 . . D5 . F5 D5 . | C5 . F5 . A5 . F5 . | G5 . E5 . C5 . E5 G5 | A#5 . A5 G5 . D5 G5 . | A5 . . F5 D5 . . . | D5 . F5 . A#5 . A5 G5 | A5 . F5 . C5 . F5 . | G5 A5 A#5 . D5 . G5 . | E5 . C#5 . A4 . C#5 E5"],
+  noche: [146, "Em C D B Em Am B Em G D Am Em C G Am B", "E5 . . B4 E5 . G5 . | E5 . C5 . G4 . C5 . | F#5 . . D5 F#5 . A5 . | F#5 . D#5 . B4 . D#5 . | B5 . G5 E5 . G5 B5 . | C6 B5 A5 . E5 . A5 . | B5 A5 F#5 D#5 . F#5 B4 . | E5 . B4 . E5 . . . | B4 . D5 . G5 . B5 . | A5 . F#5 . D5 . F#5 . | C5 . E5 . A5 . G5 E5 | G5 . E5 . B4 . . . | E5 . G5 . C6 . B5 G5 | B5 . G5 . D5 . G5 . | A5 . C6 . B5 A5 E5 . | F#5 . D#5 . B4 . F#5 ."],
+  jefe: [168, "Em F Em F Em G F B Am Em F Em Am G F B", "E5 E5 . E5 G5 . E5 . | F5 F5 . F5 A5 . F5 . | E5 E5 . E5 B5 . A5 G5 | F5 . A5 . C6 . A5 F5 | E5 G5 B5 G5 E5 G5 B5 G5 | D5 G5 B5 G5 D5 G5 B5 G5 | F5 A5 C6 A5 F5 A5 C6 A5 | B4 D#5 F#5 B5 . F#5 D#5 . | A5 A5 . E5 C5 . E5 . | B5 B5 . G5 E5 . G5 . | C6 . A5 . F5 . A5 C6 | B5 . G5 . E5 . . . | A5 E5 C5 E5 A5 E5 C5 E5 | B5 G5 D5 G5 B5 G5 D5 G5 | C6 A5 F5 A5 C6 A5 F5 A5 | B5 . F#5 . D#5 . B4 ."],
 };
 const TONO = { C: 0, "C#": 1, D: 2, "D#": 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8, A: 9, "A#": 10, Bb: 10, B: 11 }, herz = m => 440 * 2 ** ((m - 69) / 12);
 let suena = null, banda = null, paso8 = 0, sigueNota = 0, ruido;
 const cual = () => { if (TV || !conMusica || modo === "demo" || modo === "pausa" || modo === "fin") return null; if (modo !== "juega") return "menu"; if (g.fin || g.listo || vuelve) return null; return g.jefe && !g.jefe.fuera && !g.jefe.gana ? "jefe" : NIVELES[g.nivel].nombre.toLowerCase(); };
 function musica() {
   if (!audio || audio.state !== "running") return; const t = audio.currentTime, q = cual();
-  if (q !== suena) { if (banda) { banda.gain.setTargetAtTime(0, t, .04); } suena = q; paso8 = 0; sigueNota = t + .06; if (q) { banda = audio.createGain(); banda.connect(maestro()); } }
+  if (q !== suena) { if (banda) { banda.gain.cancelScheduledValues(t); banda.gain.setTargetAtTime(0, t, .04); } suena = q; paso8 = 0; sigueNota = t + .06; if (q) { banda = audio.createGain(); banda.connect(maestro()); } }
   if (!q) return; if (sigueNota < t - .1) sigueNota = t + .05;
   if (!ruido) { ruido = audio.createBuffer(1, 2205, 44100); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const [bpm, acordes, mel] = CANCIONES[q], A = acordes.split(" "), M = mel.split("|").map(c => c.trim().split(" ")), oct = 30 / bpm;
@@ -402,7 +408,7 @@ function graba(o) {
 const FEAS = atob("QU5PLEFTUyxDTFQsQ05ULENPSyxDU00sQ1RNLENVTCxDVU0sQ1VOLERJQyxESUssRkFHLEZDSyxGVUMsRlVLLEhEUCxIT0UsSkFQLEpJWixLQ0ssS0tLLEtVTCxLWVMsTENULE1NRyxNUkQsTkFaLE5HQSxOR1IsTklHLFBBSixQSVMsUEpBLFBORSxQVEEsUFRNLFBUTyxQVVQsUUxBLFFMTyxRTFMsU0VYLFNMVCxURVQsVElULFZBRyxWUkcsV0VBLFhYWA==").split(","), fea = n => FEAS.includes(n) || FEAS.includes(n.replace(/\d/g, c => "OI2EASGTBG"[c]));
 
 const PRUEBA = location.protocol !== "https:" && Object.keys(VILLANOS).find(v => v === Q.get("villano"));      // ?villano=mosca : ruta corta con ese villano, para probar
-function empezar(m, nivel = 0, previo, que = "RUTA") { modo = m; const sinfin = que === SINFIN, dia = previo ? previo.dia : que === DIA ? hoy() : 0, D = dia && Reglas.delDia(dia), guia = m === "juega" && nivel === 0 && !dia && (Q.has("guia") || !lee("tarrito_guia", false)); g = sinfin ? Reglas.sinfin(Date.now(), guia) : Reglas.nuevo(D ? D.semillas[nivel] : Date.now(), nivel, previo, D ? D.largo[nivel] : m === "juega" ? PRUEBA ? 200 : largo[nivel] : 0, guia); if (dia) { g.dia = dia; if (!previo) { grabado = ""; pasosG = ultimoG = codigoG = 0; rechazo = false; } } g.soltado = false; g.corre = ALTO ? 0 : Math.round(CORRE / K); if (PRUEBA) g.villano = PRUEBA; piloto = Reglas.piloto(.09); espera = vuelve = duele = tiembla = paro = chispa = 0; trozos = []; vuelos = []; cubos = []; }
+function empezar(m, nivel = 0, previo, que = "RUTA") { modo = m; const sinfin = que === SINFIN, dia = previo ? previo.dia : que === DIA ? hoy() : 0, D = dia && Reglas.delDia(dia), guia = m === "juega" && nivel === 0 && !dia && (Q.has("guia") || !lee("tarrito_guia", false)); g = sinfin ? Reglas.sinfin(Date.now(), guia) : Reglas.nuevo(D ? D.semillas[nivel] : Date.now(), nivel, previo, D ? D.largo[nivel] : m === "juega" ? PRUEBA ? 200 : largo[nivel] : 0, guia); if (dia) { g.dia = dia; if (!previo) { grabado = ""; pasosG = ultimoG = codigoG = 0; rechazo = false; } } g.soltado = false; g.corre = ALTO ? 0 : Math.round(CORRE / K); if (PRUEBA) g.villano = PRUEBA; piloto = Reglas.piloto(.09); espera = vuelve = duele = tiembla = paro = chispa = toque = sigueS = 0; trozos = []; polvo = []; pisaba = true; vuelos = []; cubos = []; }
 function irMenu() { modo = "menu"; tras = false; reloj = 0; elegido = 0; traer(); }
 function irTabla(r, i = -1) { modo = "tabla"; tras = false; reloj = 0; mira = r; nuevoPuesto = i; }
 function sigue() { if (g.nivel < NIVELES.length - 1) empezar(modo, g.nivel + 1, g); else if (modo === "juega") { premio = !g.dia && Reglas.perfecta(g) && PERSONAJES.find(p => p.ruta === rutaDe(largo)) || null; if (premio) { abre(premio); SONIDO.nivel(); } modo = premio ? "premio" : "final"; alMundo(); espera = 0; elegido = 0; reloj = 0; } else TV ? empezar("demo") : irTabla(rutaDe(largo) === "PROPIA" ? "NORMAL" : rutaDe(largo)); }
@@ -410,7 +416,7 @@ function terminar() { if (entra()) { modo = "iniciales"; cursor = 0; reloj = 0; 
 const gira = (l, v, d) => l[(l.indexOf(v) + d + l.length) % l.length];
 // pausa, fin y final comparten la forma de elegir: una lista de botones
 let vuelve = 0, tras = false;
-function pausa() { if (modo !== "juega" || g.fin || g.listo) return; modo = "pausa"; elegido = 0; reloj = 0; for (const k in tecla) tecla[k] = false; dedos.clear(); pip(500, 250, .12); }
+function pausa() { if (modo !== "juega" || g.fin || g.listo) return; modo = "pausa"; elegido = 0; reloj = 0; for (const k in tecla) tecla[k] = false; toque = sigueS = 0; dedos.clear(); pip(500, 250, .12); }
 const seguir = () => { modo = "juega"; vuelve = 90; g.soltado = false; g.pausado = true; }, otraVez = () => empezar("juega", 0, undefined, g.sinfin ? SINFIN : g.dia ? DIA : "RUTA");
 const conoce = () => lee("tarrito_letras", null) !== null;
 function botones() {
@@ -460,8 +466,18 @@ addEventListener("keydown", e => {
   if (e.code === "KeyP" && !e.repeat) return modo === "pausa" ? seguir() : pausa();
   if (modo === "juega" && ["uno", "dos"].includes(MAPA[e.code])) { e.preventDefault(); tecla[MAPA[e.code]] = true; return; }
   const a = ACCION[e.code]; if (!a) return; e.preventDefault(); if (e.repeat && !(a !== "ok" && ["opciones", "iniciales"].includes(modo))) return;
-  if (modo === "juega" && MAPA[e.code]) tecla[MAPA[e.code]] = true; accion(a);
+  if (modo === "juega" && MAPA[e.code]) { tecla[MAPA[e.code]] = true; if (MAPA[e.code] === "salto") tocaSalto(); } accion(a);
 });
+// un toque de salto se recuerda 9 pasos (0,15 s): si Tarrito va cayendo, salta apenas pisa, con el mismo largo del toque
+let toque = 0, dura = 0, sigueS = 0;
+const tocaSalto = () => { toque = 11; dura = 0; };
+function salta() {
+  if (vuelve || !tecla.salto && !toque && !sigueS) return false;
+  if (tecla.salto) { dura++; if (toque) toque--; sigueS = 0; return true; }
+  if (sigueS) { sigueS--; return true; }
+  toque--; if (!g.suelo || g.agachado) return false;
+  toque = 0; sigueS = Math.max(4, dura) - 1; return true;
+}
 addEventListener("keyup", e => { const k = MAPA[e.code]; if (k) tecla[k] = false; });
 // tactil: jugando, mitad derecha salta y mitad izquierda se agacha; en las pantallas se toca cada boton
 let tactil = matchMedia("(pointer: coarse)").matches; const dedos = new Map(), PANTALLAS = ["menu", "seleccion", "instrucciones", "opciones", "tabla", "iniciales", "pausa", "fin", "final", "codigos", "premio"];
@@ -472,8 +488,8 @@ addEventListener("pointerdown", e => {
     const r = lienzo.getBoundingClientRect(), a = (e.clientX - r.left) * W / r.width, b = (e.clientY - r.top) * H / r.height;
     const z = zonas.find(z => a >= z.a && b >= z.b && a < z.a + z.w && b < z.b + z.h); if (z) { reloj = 0; z.f(); } return;
   }
-  if (modo === "juega" && !g.fin) { const r = lienzo.getBoundingClientRect(), a = (e.clientX - r.left) * W / r.width, b = (e.clientY - r.top) * H / r.height; if (a > 340 && a < 392 && b < 48) return pausa(); if (b > 226 && a > 190 && a < 290) { const i = a < 240 ? 0 : 1; if (g.casillas[i]) { const k = ["uno", "dos"][i]; dedos.set(e.pointerId, k); tecla[k] = true; return; } } }
-  if (modo === "juega") { const k = tactil && e.clientX < innerWidth / 2 ? "abajo" : "salto"; dedos.set(e.pointerId, k); tecla[k] = true; } accion("ok");
+  if (modo === "juega" && !g.fin) { const r = lienzo.getBoundingClientRect(), a = (e.clientX - r.left) * W / r.width, b = (e.clientY - r.top) * H / r.height; if (a > 340 && a < 392 && b < 48) return pausa(); const [q, t, u] = CASILLA(0), medio = CASILLA(1)[0] - 3; if (b > t - 10 && a > q - 5 && a < medio + u + 8) { const i = a < medio ? 0 : 1; if (g.casillas[i]) { const k = ["uno", "dos"][i]; dedos.set(e.pointerId, k); tecla[k] = true; return; } } }
+  if (modo === "juega") { const k = tactil && e.clientX < innerWidth / 2 ? "abajo" : "salto"; dedos.set(e.pointerId, k); tecla[k] = true; if (k === "salto") tocaSalto(); } accion("ok");
 });
 for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, e => { const k = dedos.get(e.pointerId); dedos.delete(e.pointerId); if (k && ![...dedos.values()].includes(k)) tecla[k] = false; });
 addEventListener("contextmenu", e => e.preventDefault());
@@ -482,6 +498,7 @@ addEventListener("visibilitychange", () => { if (document.hidden && !TV) { pausa
 // golpe: la pantalla se sacude, el tiempo se frena un instante y vuela basura (en el televisor no)
 let duele = 0, tiembla = 0, paro = 0, chispa = 0, trozos = [];
 function golpea() {
+  if (banda) { const t = audio.currentTime; banda.gain.setTargetAtTime(.3, t, .02); banda.gain.setTargetAtTime(1, t + .35, .15); }
   duele = 40; tiembla = 18; paro = 6; chispa = 14; if (modo === "juega") try { navigator.vibrate?.(g.fin ? [90, 50, 160] : 90); } catch { }
   trozos = ["lata", "platano", "pescado", "lata"].map((n, i) => ({ s: I[n], x: RX - 26 + i * 12, y: py(Reglas.PISO - g.y) - 92, vx: -2.4 + i * 1.3, vy: -2.6 - i % 2 }));
 }
@@ -490,7 +507,7 @@ function avanzar() {
   reloj++; if (modo !== "pausa") mueveCubos(); if (duele) duele--; if (tiembla) tiembla--; if (chispa) chispa--; if (paro) { paro--; return; }
   if (trozos.length) { for (const t of trozos) { t.x += t.vx; t.y += t.vy; t.vy += .25; } trozos = trozos.filter(t => t.y < H); }
   if (modo === "pausa") return; if (modo === "fin") { if (reloj > 3600) irMenu(); return; }
-  if (modo === "juega" && vuelve) { vuelve--; return; }
+  if (modo === "juega" && vuelve) { vuelve--; toque = 0; return; }
   if (modo === "menu") { if (reloj > 1500) empezar("demo"); return; }
   if (modo === "tabla") { if (reloj > 900) irMenu(); return; }
   if (modo === "premio") return; if (modo === "seleccion" || modo === "opciones" || modo === "instrucciones" || modo === "codigos") { if (reloj > 3600) irMenu(); return; }
@@ -498,9 +515,10 @@ function avanzar() {
   if (modo === "final") { if (++espera > 1800) terminar(); return; }
   if (g.fin) { espera++; if (modo === "juega" && espera > 40) { modo = "fin"; alMundo(); elegido = 0; reloj = 0; return; } if (espera > (modo === "juega" ? 900 : 200)) { if (TV) empezar("demo"); else if (modo === "juega") terminar(); else irTabla("NORMAL"); } return; }
   if (g.listo) { espera++; for (const v of vuelos) v.t++; vuelos = vuelos.filter(v => v.t < 30); if (modo === "demo" && espera > 150) sigue(); return; }
-  const o = modo === "juega" ? { ...tecla, usa: tecla.uno ? 1 : tecla.dos ? 2 : 0 } : piloto(g); if (g.dia) graba(o); Reglas.paso(g, o); efectos(g);
-  for (const e of g.eventos) { SONIDO[e]?.(); if (e === "golpe" && !TV) golpea(); if (e === "guia") guarda("tarrito_guia", true); if (e === "averia" && modo === "juega") guarda("tarrito_cubos", true); if ((e === "grito" || e === "usa") && modo === "juega") guarda("tarrito_poderes", true); }
+  const o = modo === "juega" ? { ...tecla, salto: salta(), usa: tecla.uno ? 1 : tecla.dos ? 2 : 0 } : piloto(g); if (g.dia) graba(o); Reglas.paso(g, o); efectos(g);
+  for (const e of g.eventos) { SONIDO[e]?.(); if (e === "golpe" && !TV) golpea(); if (e === "tapa" && !TV) { tiembla = Math.max(tiembla, 9); paro = 4; } if (e === "averia" && !TV) { tiembla = 13; paro = 9; } if (e === "guia") guarda("tarrito_guia", true); if (e === "averia" && modo === "juega") guarda("tarrito_cubos", true); if ((e === "grito" || e === "usa") && modo === "juega") guarda("tarrito_poderes", true); }
 }
+const cinta = (ls, y, c) => { const w = Math.max(...ls.map(l => l.length)) * 12 + 16, h = ls.length * 18 + 8; x.globalAlpha = .82; caja('#160c1c', (W - w) / 2, y, w, h); x.globalAlpha = 1; caja(c, (W - w) / 2, y, w, 1); caja(c, (W - w) / 2, y + h - 1, w, 1); ls.forEach((l, i) => letrero(l, W / 2, y + 6 + i * 18, 2, c)); };
 const parpadea = () => Math.floor(reloj / 32) % 3 < 2, velo = (a = .55) => { x.globalAlpha = a; caja("#160c1c", -CORRE, 0, W, H); x.globalAlpha = 1; };
 const cuantas = g => Object.values(g.bolsa).reduce((a, b) => a + b);
 const CREMA = "#fff4c4", VERDE = "#96ff8c", TURQ = "#3fd9b8", LILA = "#de76ec";
@@ -511,8 +529,13 @@ function menu() {
   paisaje("tarde", 60); edificio(I.casa, (W - I.casa.width) / 2 + 14);
   sombra(RX - 6, 44, 0); x.save(); x.translate(-6, 0); quieto(); x.restore();
   x.drawImage(I.titulo, Math.round((W - I.titulo.width) / 2), 8);
+  if (tactil) {                                      // en el celular cada opcion es mas alta, para no tocar la de al lado
+    marco(116, 68, 116, 98);
+    MENU.forEach(([n, f], i) => { const si = i === elegido, b = i ? 76 + i * 17.5 : 73, h = i ? 17 : 19; caja(si ? "#8c2a9c" : "#33204d", 121, b, 106, h - 1); if (!si || parpadea()) letrero(n, 174, b + (i ? 4 : 2), i ? 1 : 2, si ? CREMA : "#e8d0e8"); zona(110, i ? b - .5 : 66, 128, i ? 17.5 : 27, () => { elegido = i; f(); }); });
+  } else {
   marco(119, 85, 110, 76);                          // START grande y el resto mas chico, para que se vea la casa
   MENU.forEach(([n, f], i) => { const b = i ? 97 + i * 12 : 91, h = i ? 12 : 17, si = i === elegido; if (si) caja("#8c2a9c", 124, b - 2, 100, h - 1); if (!si || parpadea()) letrero(n, 174, b, i ? 1 : 2, si ? CREMA : "#d0b0d0"); zona(110, b - 3, 128, h, () => { elegido = i; f(); }); });
+  }
   letrero(mejor(rutaDe(largo)), 174, 167, 1, VERDE);
   letrero("BETA", 30, 6, 2, VERDE); letrero("V0." + EDICION, 302, 169, 1, CREMA);
 }
@@ -646,8 +669,8 @@ function carteles() {
     if (tactil) { x.globalAlpha = .16 + .1 * Math.sin(reloj / 8); caja("#96ff8c", alto ? W / 2 : 0, 0, W / 2, H); x.globalAlpha = 1; }
     letrero(alto ? "SALTA" : "AGACHATE", W / 2 + 20, 62, 5, "#96ff8c"); letrero(tactil ? (alto ? "TOCA A LA DERECHA" : "MANTEN APRETADO A LA IZQUIERDA") : alto ? "APRIETA ESPACIO" : "MANTEN APRETADA LA FLECHA ABAJO", W / 2 + (tactil && alto ? 110 : 20), 106, 2, "#fff4c4"); return;
   }
-  if (g.casillas.some(t => t) && modo === "juega" && g.t >= 130 && !(g.jefe && g.jefe.t < 110) && !lee("tarrito_poderes", false)) letrero(tactil ? "TOCA LA CASILLA PARA USAR EL PODER" : "TECLAS 1 Y 2 PARA USAR LOS PODERES", W / 2, 216, 1, "#ffd83c");
-  else if (g.jefe && g.jefe.tapados && !g.jefe.fase && !g.jefe.sale && modo === "juega" && !lee("tarrito_cubos", false)) letrero("CADA 4 BASURAS SALE UN PAQUETE - TAPA LOS 3 CAÑONES", W / 2, 56, 1, "#ffd83c");
+  if (g.casillas.some(t => t) && modo === "juega" && g.t >= 130 && !(g.jefe && g.jefe.t < 110) && !lee("tarrito_poderes", false)) cinta([tactil ? "TOCA LA CASILLA PARA USARLO" : "USA EL PODER CON 1 O 2"], 54, "#ffd83c");
+  else if (g.jefe && g.jefe.tapados && !g.jefe.fase && !g.jefe.sale && modo === "juega" && !lee("tarrito_cubos", false)) cinta(["JUNTA 4 BASURAS - SALE UN PAQUETE", "TAPA LOS 3 CAÑONES"], 48, "#ffd83c");
   if (g.guia >= 0 && g.t >= 130) letrero("PRACTICA", W / 2, 110, 2, "#96ff8c");
   if (g.jefe && !g.jefe.fuera && (g.jefe.fase === "entra" || g.jefe.fase === "habla" || g.jefe.sale)) {
     if (g.jefe.gana) { if (g.jefe.fin < HUIDA.sube + 20) letrero("VENCIDO!", W / 2 - 40, 62, 5, "#96ff8c"); else if (g.jefe.fin > HUIDA.vuela + 14) letrero("+" + g.premio.puntos + (g.premio.vida ? " Y +1 VIDA" : " PUNTOS"), W / 2 - 40, 70, 3, "#ffd83c"); }
