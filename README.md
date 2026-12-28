@@ -2,7 +2,7 @@
 
 Juego de carrera pixelado del Club del Basurero. Se juega en el navegador, en computador o celular: **https://capiboro.github.io/tarrito/**
 
-![Tarrito](portada.jpg)
+![Tarrito](portada-2.jpg)
 
 - **Saltar:** Espacio, o tocar la mitad derecha de la pantalla.
 - **Agacharse:** Flecha abajo, o tocar la mitad izquierda.
