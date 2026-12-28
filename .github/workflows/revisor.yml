@@ -1,0 +1,21 @@
+name: Revisor de la tabla mundial
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: revisor
+jobs:
+  revisa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node revisor/revisor.js
+        env:
+          SERVIDOR: https://tarrito.clubdelbasurero.workers.dev
+          REVISOR_CLAVE: ${{ secrets.REVISOR_CLAVE }}

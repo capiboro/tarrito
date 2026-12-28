@@ -35,6 +35,9 @@
   const LLENA = 4, LANZA = 16, VIAJE = 30, COLA = 900, ORDEN = [2, 1, 0], HUIDA = { sube: 55, habla: 85, vuela: 215, fin: 290 };
   const CANON = [10, 31, 58], HABLA = 130, AVISA = 40;                             // alto de salida de cada canon, uno por carril; pasos que dura la frase; pasos con la luz roja antes de disparar
 
+  // cuentas hechas a mano: Math.sin, Math.cos y Math.pow pueden variar en el ultimo decimal entre navegadores, y la partida debe poder repetirse igual en todos
+  function seno(a) { const v = a / (2 * Math.PI), q = (v - Math.floor(v)) * 4, k = Math.floor(q), f = (q - k) * Math.PI / 2, z = k % 2 ? Math.PI / 2 - f : f, w = z * z, s = z * (1 - w / 6 * (1 - w / 20 * (1 - w / 42 * (1 - w / 72 * (1 - w / 110 * (1 - w / 156)))))); return k > 1 ? -s : s; }
+  const coseno = a => seno(a + Math.PI / 2), decae = n => { let v = 1; while (n-- > 0) v *= .84; return v; };
   function azar(semilla) { let a = semilla >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   // nivel sin indicar = carrera sin meta (la usan las pruebas); previo = estado con que termino el nivel anterior
@@ -146,17 +149,17 @@
   }
   // recorrido de cada ataque segun lo que le falta para llegar: siempre llega a la altura del canon por donde salio
   function vuelo(g, c) {
-    const d = c.x + c.w / 2 - RX, k = c.carril, sale = c.sale ? (c.sale - 4) * Math.pow(.84, c.edad++) : 0;
-    const cose = (L, m) => (1 - Math.cos(2 * Math.PI * d / L)) / 2 * m;
+    const d = c.x + c.w / 2 - RX, k = c.carril, sale = c.sale ? (c.sale - 4) * decae(c.edad++) : 0;
+    const cose = (L, m) => (1 - coseno(2 * Math.PI * d / L)) / 2 * m;
     let y = 0;
-    if (c.tipo === "papel") y = k ? (k === 1 ? 37 : 63) * Math.abs(Math.cos(Math.PI * d / (k === 1 ? 96 : 120))) : 15 * Math.abs(Math.sin(Math.PI * d / 56));
+    if (c.tipo === "papel") y = k ? (k === 1 ? 37 : 63) * Math.abs(coseno(Math.PI * d / (k === 1 ? 96 : 120))) : 15 * Math.abs(seno(Math.PI * d / 56));
     else if (c.tipo === "nube") y = [4, 31, 58][k] + cose(130, [26, k && Math.floor(c.fase0 * 2) ? 27 : -26, -27][k]);
     else if (c.tipo === "columna") y = 28 + cose(110, 8);
     else if (c.tipo === "gigante") y = k ? 28 : 0;
     else if (c.tipo === "bolsita") y = [1, 31, 58][k];
-    else if (c.tipo === "avion") y = VUELO[k] + 2 + Math.sin(c.fase) * 1.5;
+    else if (c.tipo === "avion") y = VUELO[k] + 2 + seno(c.fase) * 1.5;
     if (c.tipo === "panal") { c.cae = (c.cae || 0) + .11; c.alza = Math.max(0, (c.alza || 0) - c.cae); if (c.edad === 1) c.alza = 22; if (!c.alza && c.vx) { c.vx = 0; c.pose = "suelo"; } return; }
-    c.alza = k ? y + (sale ? (c.sale - y) * Math.pow(.84, c.edad) : 0) : y + sale;
+    c.alza = k ? y + (sale ? (c.sale - y) * decae(c.edad) : 0) : y + sale;
   }
   // practica: el tiempo se detiene justo antes del peligro hasta que se aprieta lo correcto; aqui no se pierden vidas
   function practica(g, o) {

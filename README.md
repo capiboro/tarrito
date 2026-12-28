@@ -12,10 +12,10 @@ Juego de carrera pixelado del Club del Basurero. Se juega en el navegador, en co
 
 Junta basura, esquiva neumáticos, quiltros, gatos y palomas, y llega al punto de reciclaje. Al final de cada nivel te espera uno de los cuatro villanos de la Banda de la Mugre: Don Ratón, el Barón Moscardón, La Bolsa o Smog. Esquiva lo que lanza y junta basura: cada cuatro piezas se arma un paquete que sale solo a tapar uno de sus tres cañones. Con los tres tapados, huye en su propia nave.
 
-La **Ruta del día** cambia cada día y es la misma para todos, así que puedes comparar tu puntaje con el de tus amigos.
+La **Ruta del día** cambia cada día y es la misma para todos, y tiene una **tabla mundial** con los 10 mejores del día y tu puesto.
 
 En **Sin fin** no hay meta: corre lo más lejos que puedas, con un villano cada 400 metros.
 
-Los puntajes se guardan solo en tu navegador. Con **Compartir** puedes mandar el tuyo como imagen.
+Los puntajes de los otros modos se guardan solo en tu navegador. A la tabla mundial se envían tus tres letras, el puntaje, los toques de la partida (para revisar que sea verdadera) y un número al azar que identifica al equipo; se borran a los pocos días. No se piden nombre, correo ni cuenta. Con **Compartir** puedes mandar el tuyo como imagen.
 
 © Club del Basurero. Todos los derechos reservados.

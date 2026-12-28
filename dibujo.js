@@ -10,7 +10,7 @@ function medida() { grande(!VISTAS[modo]); if (lienzo.width !== W) { lienzo.widt
 const NOMBRES = ["robot_espia", "robot_cerrado", "vida12", "vida14", "platano", "lata", "pescado", "dorada", "iman", "escudo", "grito", "muerto", "flor", "robot", "robot_cuerpo", "robot_tapa", "casa", "titulo", ...["raton", "mosca", "bolsa", "esmog"].flatMap(v => ["vil_" + v + 1, "vil_" + v + 2, "vil_" + v + 3, "cam_" + v, "cam_" + v + "_r", "nave_" + v + 1, "nave_" + v + 2]), "rata1", "rata2", "resorte1", "resorte2", "avion1", "avion2", "papel1", "papel2", "papel3", "panal1", "panal2", "monton", "bolsita1", "bolsita2", "gigante", "nube1", "nube2", "nube3", "columna", "bolsa1", "bolsa2", "humo", ...["iman", "grito", "muerto"].map(n => "mini_" + n), ...["robot", "mapache", "tlacuache"].flatMap(p => [p + "_lanza1", p + "_lanza2"]), "giro", "robot_feliz3", "robot_salto", ...["mapache", "tlacuache"].flatMap(p => ["quieto", "c1", "c2", "c3", "c4", "c5", "c6", "baja1", "baja2", "salta", "golpe", "muerto", "feliz"].map(n => p + "_" + n)), "reciclaje", ...["dia", "tarde", "noche"].flatMap(h => ["cielo", "ciudad", "cerros", "suelo", "cielog", "tierra"].map(c => "fondo_" + c + "_" + h)), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => "neumatico" + i),
   ...[1, 2, 3, 4].flatMap(i => ["perro" + i, "vuela" + i]), ...[1, 2, 3, 4, 5, 6, 7].map(i => "calico" + i), "acecha2", "acecha3", ...[1, 2, 3, 4, 5, 6].flatMap(i => ["cuerpo", "tapa", "dolor"].map(p => "corre" + i + "_" + p))];
 /* imagenes ["robot_espia","robot_cerrado","vida12","vida14","platano","lata","pescado","dorada","iman","escudo","grito","muerto","flor","robot","robot_cuerpo","robot_tapa","casa","titulo","vil_raton1","vil_raton2","vil_raton3","cam_raton","cam_raton_r","nave_raton1","nave_raton2","vil_mosca1","vil_mosca2","vil_mosca3","cam_mosca","cam_mosca_r","nave_mosca1","nave_mosca2","vil_bolsa1","vil_bolsa2","vil_bolsa3","cam_bolsa","cam_bolsa_r","nave_bolsa1","nave_bolsa2","vil_esmog1","vil_esmog2","vil_esmog3","cam_esmog","cam_esmog_r","nave_esmog1","nave_esmog2","rata1","rata2","resorte1","resorte2","avion1","avion2","papel1","papel2","papel3","panal1","panal2","monton","bolsita1","bolsita2","gigante","nube1","nube2","nube3","columna","bolsa1","bolsa2","humo","mini_iman","mini_grito","mini_muerto","robot_lanza1","robot_lanza2","mapache_lanza1","mapache_lanza2","tlacuache_lanza1","tlacuache_lanza2","giro","robot_feliz3","robot_salto","mapache_quieto","mapache_c1","mapache_c2","mapache_c3","mapache_c4","mapache_c5","mapache_c6","mapache_baja1","mapache_baja2","mapache_salta","mapache_golpe","mapache_muerto","mapache_feliz","tlacuache_quieto","tlacuache_c1","tlacuache_c2","tlacuache_c3","tlacuache_c4","tlacuache_c5","tlacuache_c6","tlacuache_baja1","tlacuache_baja2","tlacuache_salta","tlacuache_golpe","tlacuache_muerto","tlacuache_feliz","reciclaje","fondo_cielo_dia","fondo_ciudad_dia","fondo_cerros_dia","fondo_suelo_dia","fondo_cielog_dia","fondo_tierra_dia","fondo_cielo_tarde","fondo_ciudad_tarde","fondo_cerros_tarde","fondo_suelo_tarde","fondo_cielog_tarde","fondo_tierra_tarde","fondo_cielo_noche","fondo_ciudad_noche","fondo_cerros_noche","fondo_suelo_noche","fondo_cielog_noche","fondo_tierra_noche","neumatico0","neumatico1","neumatico2","neumatico3","neumatico4","neumatico5","neumatico6","neumatico7","perro1","vuela1","perro2","vuela2","perro3","vuela3","perro4","vuela4","calico1","calico2","calico3","calico4","calico5","calico6","calico7","acecha2","acecha3","corre1_cuerpo","corre1_tapa","corre1_dolor","corre2_cuerpo","corre2_tapa","corre2_dolor","corre3_cuerpo","corre3_tapa","corre3_dolor","corre4_cuerpo","corre4_tapa","corre4_dolor","corre5_cuerpo","corre5_tapa","corre5_dolor","corre6_cuerpo","corre6_tapa","corre6_dolor"] */
-const EDICION = "8";                               // sube en cada publicacion, igual que version.txt y los ?v= de index.html
+const EDICION = "9";                               // sube en cada publicacion, igual que version.txt y los ?v= de index.html
 const I = {};
 const caja = (c, a, b, w, h, k) => { (k || x).fillStyle = c; (k || x).fillRect(Math.round(a), Math.round(b), w, h); };
 // tv=1: 16:9 corrido a la derecha, porque el marco tapa el borde izquierdo. tv=alto: solo 202 px de ancho, para una pantalla casi cuadrada
@@ -359,8 +359,8 @@ const SINFIN = "SIN FIN", DIA = "RUTA DEL DIA", TABLAS = [...NOMBRE_RUTA, DIA, S
 const hoy = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }, fecha = (n = hoy()) => String(n % 100).padStart(2, "0") + "-" + String(Math.floor(n / 100) % 100).padStart(2, "0");
 const filas = r => r === DIA ? (tabla[r] || []).filter(f => f.d === hoy()) : tabla[r] || [],      // la del dia parte de cero cada mañana
   puesto = (r, p) => { const i = filas(r).findIndex(f => p > f.p); return i < 0 ? filas(r).length : i; };
-const entra = () => p0() > 0 && rutaHoy() !== "PROPIA" && (!g.dia || g.dia === hoy()) && puesto(rutaHoy(), p0()) < LISTA, p0 = () => g ? g.puntos : 0;
-async function traer() { if (!enRed) return; try { const r = await fetch("puntajes", { cache: "no-store" }); if (r.ok) tabla = await r.json(); } catch { } }
+const entra = () => p0() > 0 && rutaHoy() !== "PROPIA" && (!g.dia || g.dia === hoy()) && (puesto(rutaHoy(), p0()) < LISTA || !!SERVIDOR && !!g.dia && (rechazo || !conoce())), p0 = () => g ? g.puntos : 0;
+async function traer() { traeMundo(); if (!enRed) return; try { const r = await fetch("puntajes", { cache: "no-store" }); if (r.ok) tabla = await r.json(); } catch { } }
 async function anotar() {
   const ruta = rutaHoy(), f = { n: letras.join(""), p: g.puntos, ...(g.sinfin && { m: Reglas.metros(g) }), ...(g.dia && { d: g.dia }) }, i = puesto(ruta, f.p); mira = ruta; nuevoPuesto = i;
   tabla = { ...tabla, [ruta]: [...filas(ruta).slice(0, i), f, ...filas(ruta).slice(i)].slice(0, LISTA) }; guarda("tarrito_letras", f.n);
@@ -370,18 +370,48 @@ async function anotar() {
   } catch { }
   guarda("tarrito_tabla2", tabla);                   // sin red queda guardado solo en este equipo
 }
+// ---------- tabla mundial de la ruta del dia. mundo: { dia, hoy: [{n, p}], total, yo: {i, p}, ayer: {n, p} }; null = sin conexion
+const SERVIDOR = location.protocol === "http:" && /^\d{1,4}$/.test(Q.get("servidor")) ? +Q.get("servidor") ? "http://" + location.hostname + ":" + Q.get("servidor") : "" : "https://tarrito.clubdelbasurero.workers.dev";      // ?servidor=8093 : el de prueba en este PC; ?servidor=0 : sin tabla mundial (solo en la red de la casa)
+let mundo = null, buscando = 0, rechazo = false, subido = "", traidoA = 0;
+const quienSoy = () => { let i = lee("tarrito_id", ""); if (!/^[0-9a-f]{32}$/.test(i)) guarda("tarrito_id", i = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("")); return i; };      // numero al azar, no dice quien es
+const global = () => (SERVIDOR || FOTO) && mundo && mundo.dia === hoy() ? mundo : null;
+async function habla(ruta, cuerpo) { buscando++; try { return await fetch(SERVIDOR + ruta, { cache: "no-store", signal: AbortSignal.timeout(8000), ...(cuerpo && { method: "POST", body: JSON.stringify(cuerpo) }) }); } catch { return null; } finally { buscando--; } }
+async function traeMundo(p = 0) {                    // p: puntaje aun sin mandar, para saber que puesto tendria
+  if (!SERVIDOR || TV || !p && global() && Date.now() - traidoA < 20000) return;
+  if (!p && lee("tarrito_porsubir", null)) return subir();
+  const r = await habla("/tabla?dia=" + hoy() + "&id=" + quienSoy() + (p ? "&p=" + p : "")); mundo = r && r.ok ? await r.json() : null; traidoA = Date.now();
+}
+// manda el mejor puntaje con sus toques; si no hay internet queda guardado y se intenta la proxima vez, mientras dure el dia
+async function subir() {
+  const f = lee("tarrito_porsubir", null); if (!SERVIDOR || TV || !f) return; if (f.dia !== hoy() && f.dia !== (g && g.dia)) return guarda("tarrito_porsubir", null);
+  const r = await habla("/puntaje", { ...f, id: quienSoy() }); traidoA = Date.now(); if (!r || r.status >= 500 || r.status === 429) { mundo = null; return; }
+  const ahora = lee("tarrito_porsubir", null); if (ahora && ahora.p === f.p && ahora.n === f.n) guarda("tarrito_porsubir", null);
+  rechazo = r.status === 422; if (r.ok) mundo = await r.json(); else { const p = await habla("/tabla?dia=" + hoy() + "&id=" + quienSoy() + (rechazo ? "&p=" + f.p : "")); mundo = p && p.ok ? await p.json() : null; if (rechazo && modo === "tabla" && tras) { modo = "iniciales"; cursor = 0; reloj = 0; letras = [..."AAA"]; } }
+}
+function alMundo() {                                // al terminar una ruta del dia, y otra vez si cambia las letras
+  if (!SERVIDOR || !g.dia || !g.puntos) return; if (!conoce()) return traeMundo(g.puntos);
+  const f = { dia: g.dia, v: +EDICION, n: lee("tarrito_letras", ""), p: g.puntos, toques: grabado }, va = f.dia + f.n + f.p + "/" + f.toques.length; if (va === subido) return; subido = va; rechazo = false;
+  const a = lee("tarrito_porsubir", null); if (a && a.dia === f.dia && a.p > f.p) { a.n = f.n; guarda("tarrito_porsubir", a); } else guarda("tarrito_porsubir", f); return subir();
+}
+// los toques de la partida: cuantos pasos pasaron y que estaba apretado (lo mismo que lee el revisor en rejuega.js)
+let grabado = "", pasosG = 0, ultimoG = 0, codigoG = 0;
+function graba(o) {
+  let c = (o.salto ? 1 : 0) + (o.abajo ? 2 : 0) + o.usa * 4; const v = c; if (g.pausado) { g.pausado = false; c += 12; }
+  if (c !== codigoG) { grabado += (pasosG - ultimoG).toString(36) + String.fromCharCode(65 + c); ultimoG = pasosG; codigoG = v; } pasosG++;
+}
+const FEAS = atob("QU5PLEFTUyxDTFQsQ05ULENPSyxDU00sQ1RNLENVTCxDVU0sQ1VOLERJQyxESUssRkFHLEZDSyxGVUMsRlVLLEhEUCxIT0UsSkFQLEpJWixLQ0ssS0tLLEtVTCxLWVMsTENULE1NRyxNUkQsTkFaLE5HQSxOR1IsTklHLFBBSixQSVMsUEpBLFBORSxQVEEsUFRNLFBUTyxQVVQsUUxBLFFMTyxRTFMsU0VYLFNMVCxURVQsVElULFZBRyxWUkcsV0VBLFhYWA==").split(","), fea = n => FEAS.includes(n) || FEAS.includes(n.replace(/\d/g, c => "OI2EASGTBG"[c]));
 
 const PRUEBA = location.protocol !== "https:" && Object.keys(VILLANOS).find(v => v === Q.get("villano"));      // ?villano=mosca : ruta corta con ese villano, para probar
-function empezar(m, nivel = 0, previo, que = "RUTA") { modo = m; const sinfin = que === SINFIN, dia = previo ? previo.dia : que === DIA ? hoy() : 0, D = dia && Reglas.delDia(dia), guia = m === "juega" && nivel === 0 && !dia && (Q.has("guia") || !lee("tarrito_guia", false)); g = sinfin ? Reglas.sinfin(Date.now(), guia) : Reglas.nuevo(D ? D.semillas[nivel] : Date.now(), nivel, previo, D ? D.largo[nivel] : m === "juega" ? PRUEBA ? 200 : largo[nivel] : 0, guia); if (dia) g.dia = dia; g.soltado = false; g.corre = ALTO ? 0 : Math.round(CORRE / K); if (PRUEBA) g.villano = PRUEBA; piloto = Reglas.piloto(.09); espera = vuelve = duele = tiembla = paro = chispa = 0; trozos = []; vuelos = []; cubos = []; }
+function empezar(m, nivel = 0, previo, que = "RUTA") { modo = m; const sinfin = que === SINFIN, dia = previo ? previo.dia : que === DIA ? hoy() : 0, D = dia && Reglas.delDia(dia), guia = m === "juega" && nivel === 0 && !dia && (Q.has("guia") || !lee("tarrito_guia", false)); g = sinfin ? Reglas.sinfin(Date.now(), guia) : Reglas.nuevo(D ? D.semillas[nivel] : Date.now(), nivel, previo, D ? D.largo[nivel] : m === "juega" ? PRUEBA ? 200 : largo[nivel] : 0, guia); if (dia) { g.dia = dia; if (!previo) { grabado = ""; pasosG = ultimoG = codigoG = 0; rechazo = false; } } g.soltado = false; g.corre = ALTO ? 0 : Math.round(CORRE / K); if (PRUEBA) g.villano = PRUEBA; piloto = Reglas.piloto(.09); espera = vuelve = duele = tiembla = paro = chispa = 0; trozos = []; vuelos = []; cubos = []; }
 function irMenu() { modo = "menu"; tras = false; reloj = 0; elegido = 0; traer(); }
 function irTabla(r, i = -1) { modo = "tabla"; tras = false; reloj = 0; mira = r; nuevoPuesto = i; }
-function sigue() { if (g.nivel < NIVELES.length - 1) empezar(modo, g.nivel + 1, g); else if (modo === "juega") { premio = !g.dia && Reglas.perfecta(g) && PERSONAJES.find(p => p.ruta === rutaDe(largo)) || null; if (premio) { abre(premio); SONIDO.nivel(); } modo = premio ? "premio" : "final"; espera = 0; elegido = 0; reloj = 0; } else TV ? empezar("demo") : irTabla(rutaDe(largo) === "PROPIA" ? "NORMAL" : rutaDe(largo)); }
+function sigue() { if (g.nivel < NIVELES.length - 1) empezar(modo, g.nivel + 1, g); else if (modo === "juega") { premio = !g.dia && Reglas.perfecta(g) && PERSONAJES.find(p => p.ruta === rutaDe(largo)) || null; if (premio) { abre(premio); SONIDO.nivel(); } modo = premio ? "premio" : "final"; alMundo(); espera = 0; elegido = 0; reloj = 0; } else TV ? empezar("demo") : irTabla(rutaDe(largo) === "PROPIA" ? "NORMAL" : rutaDe(largo)); }
 function terminar() { if (entra()) { modo = "iniciales"; cursor = 0; reloj = 0; } else irMenu(); }
 const gira = (l, v, d) => l[(l.indexOf(v) + d + l.length) % l.length];
 // pausa, fin y final comparten la forma de elegir: una lista de botones
 let vuelve = 0, tras = false;
 function pausa() { if (modo !== "juega" || g.fin || g.listo) return; modo = "pausa"; elegido = 0; reloj = 0; for (const k in tecla) tecla[k] = false; dedos.clear(); pip(500, 250, .12); }
-const seguir = () => { modo = "juega"; vuelve = 90; g.soltado = false; }, otraVez = () => empezar("juega", 0, undefined, g.sinfin ? SINFIN : g.dia ? DIA : "RUTA");
+const seguir = () => { modo = "juega"; vuelve = 90; g.soltado = false; g.pausado = true; }, otraVez = () => empezar("juega", 0, undefined, g.sinfin ? SINFIN : g.dia ? DIA : "RUTA");
 const conoce = () => lee("tarrito_letras", null) !== null;
 function botones() {
   if (modo === "pausa") return [["SEGUIR", seguir], ["REINICIAR", otraVez], ["MUSICA " + (conMusica ? "SI" : "NO"), cambiaMusica], ["SONIDO " + (conSonido ? "SI" : "NO"), cambiaSonido], ["SALIR", irMenu]];
@@ -399,7 +429,7 @@ function ajusta(fila, d) {                          // fila 0 = ruta armada; 1 a
   guarda("tarrito_ruta", largo); pip(440, 520, .05);
 }
 const letra = d => { letras[cursor] = gira([...SIGNOS], letras[cursor], d); pip(520, 560, .04); };
-const confirma = () => { if (cursor < 2) cursor++; else { modo = "tabla"; reloj = 0; elegido = 0; tras = true; anotar(); pip(523, 1046, .3); } };
+const confirma = () => { if (cursor < 2) cursor++; else if (fea(letras.join(""))) { rechazo = true; cursor = 0; letras = [..."AAA"]; pip(300, 120, .2); } else { rechazo = false; modo = "tabla"; reloj = 0; elegido = 0; tras = true; anotar(); alMundo(); pip(523, 1046, .3); } };
 const MENU = [["START", irSeleccion], ["PUNTAJES", () => { traer(); irTabla(rutaDe(largo) === "PROPIA" ? "NORMAL" : rutaDe(largo)); }], ["INSTRUCCIONES", () => { modo = "instrucciones"; pagina = 0; reloj = 0; }], ["CODIGOS", () => { modo = "codigos"; clave = ""; aviso = null; elegido = 0; reloj = 0; }], ["OPCIONES", () => { modo = "opciones"; elegido = 0; reloj = 0; }]];
 let pagina = 0; const HOJAS = 4, pasaHoja = d => { pagina = (pagina + d + HOJAS) % HOJAS; reloj = 0; pip(440, 520, .05); };
 function accion(a) {                                // arriba, abajo, izq, der, ok, volver
@@ -412,7 +442,7 @@ function accion(a) {                                // arriba, abajo, izq, der, 
   else if (modo === "codigos") { if (a === "volver") irMenu(); }
   else if (modo === "premio") { if (a === "ok" && reloj > 40) { modo = "final"; reloj = 0; } }
   else if (modo === "opciones") { reloj = 0; if (v) elegido = (elegido + v + 7) % 7; else if (h && elegido < 6) ajusta(elegido, h); else if (a === "volver" || (a === "ok" && elegido === 6)) irMenu(); else if (a === "ok") ajusta(elegido, 1); }
-  else if (modo === "tabla") { if (h) { mira = gira(TABLAS, mira, h); nuevoPuesto = -1; reloj = 0; } else if (v) elegido = (elegido + v + botones().length) % botones().length; else if (a === "volver") irMenu(); else if (a === "ok" && reloj > 20) botones()[elegido % botones().length][1](); }
+  else if (modo === "tabla") { if (h) { mira = gira(TABLAS, mira, h); if (mira === DIA) traeMundo(); nuevoPuesto = -1; reloj = 0; } else if (v) elegido = (elegido + v + botones().length) % botones().length; else if (a === "volver") irMenu(); else if (a === "ok" && reloj > 20) botones()[elegido % botones().length][1](); }
   else if (modo === "instrucciones") { if (h || v) pasaHoja(h || v); else if (a === "volver" || pagina === HOJAS - 1) irMenu(); else pasaHoja(1); }
   else if (modo === "iniciales") { reloj = 0; if (v) letra(v); else if (h) cursor = Math.max(0, Math.min(2, cursor + h)); else if (a === "ok") confirma(); else if (a === "volver" && cursor) cursor--; }
   else if (modo === "demo") irMenu();
@@ -466,9 +496,9 @@ function avanzar() {
   if (modo === "premio") return; if (modo === "seleccion" || modo === "opciones" || modo === "instrucciones" || modo === "codigos") { if (reloj > 3600) irMenu(); return; }
   if (modo === "iniciales") { if (reloj > 3600) { cursor = 2; confirma(); } return; }
   if (modo === "final") { if (++espera > 1800) terminar(); return; }
-  if (g.fin) { espera++; if (modo === "juega" && espera > 40) { modo = "fin"; elegido = 0; reloj = 0; return; } if (espera > (modo === "juega" ? 900 : 200)) { if (TV) empezar("demo"); else if (modo === "juega") terminar(); else irTabla("NORMAL"); } return; }
+  if (g.fin) { espera++; if (modo === "juega" && espera > 40) { modo = "fin"; alMundo(); elegido = 0; reloj = 0; return; } if (espera > (modo === "juega" ? 900 : 200)) { if (TV) empezar("demo"); else if (modo === "juega") terminar(); else irTabla("NORMAL"); } return; }
   if (g.listo) { espera++; for (const v of vuelos) v.t++; vuelos = vuelos.filter(v => v.t < 30); if (modo === "demo" && espera > 150) sigue(); return; }
-  Reglas.paso(g, modo === "juega" ? { ...tecla, usa: tecla.uno ? 1 : tecla.dos ? 2 : 0 } : piloto(g)); efectos(g);
+  const o = modo === "juega" ? { ...tecla, usa: tecla.uno ? 1 : tecla.dos ? 2 : 0 } : piloto(g); if (g.dia) graba(o); Reglas.paso(g, o); efectos(g);
   for (const e of g.eventos) { SONIDO[e]?.(); if (e === "golpe" && !TV) golpea(); if (e === "guia") guarda("tarrito_guia", true); if (e === "averia" && modo === "juega") guarda("tarrito_cubos", true); if ((e === "grito" || e === "usa") && modo === "juega") guarda("tarrito_poderes", true); }
 }
 const parpadea = () => Math.floor(reloj / 32) % 3 < 2, velo = (a = .55) => { x.globalAlpha = a; caja("#160c1c", -CORRE, 0, W, H); x.globalAlpha = 1; };
@@ -539,7 +569,7 @@ async function manda() {                            // el telefono exige que se 
   const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); avisoC = Date.now() + 4000;
 }
 addEventListener("pointerup", manda);
-const guardado = () => avisoC > Date.now() ? "IMAGEN GUARDADA EN DESCARGAS" : entra() ? (conoce() ? "PUESTO " + (puesto(rutaHoy(), g.puntos) + 1) + " - SE GUARDA COMO " + letras.join("") : "ENTRASTE A LA TABLA DE PUNTAJES") : mejor();
+const guardado = () => avisoC > Date.now() ? "IMAGEN GUARDADA EN DESCARGAS" : rechazo ? "ESAS LETRAS NO SE PUEDEN USAR" : g.dia && SERVIDOR && buscando ? "BUSCANDO TU PUESTO EN EL MUNDO" : g.dia && global() && mundo.yo ? mundo.yo.p > g.puntos ? "TU MEJOR HOY ES " + mundo.yo.p + " - PUESTO " + mundo.yo.i + " DE " + mundo.total : "PUESTO " + mundo.yo.i + " DE " + mundo.total + " EN EL MUNDO" + (conoce() ? " - SE ENVIA COMO " + lee("tarrito_letras", "") : "") : entra() ? (conoce() ? "PUESTO " + (puesto(rutaHoy(), g.puntos) + 1) + " - SE GUARDA COMO " + letras.join("") : "ENTRASTE A LA TABLA DE PUNTAJES") : mejor();
 function perdiste() {
   escena(); velo(.72); letrero("FIN", W / 2, 14, 6, "#ff5a5a"); letrero(g.puntos + " PUNTOS", W / 2, 68, 3, CREMA);
   letrero(g.sinfin ? Reglas.metros(g) + " M - " + g.vencidos + (g.vencidos === 1 ? " VILLANO VENCIDO" : " VILLANOS VENCIDOS") : "NIVEL " + (g.nivel + 1) + (g.jefe && !g.jefe.fuera ? " - TE GANO " + VILLANOS[g.villano].nombre : " - FALTARON " + Reglas.metros(g) + " M"), W / 2, 98, 1, VERDE); letrero(guardado(), W / 2, 112, 1, LILA);
@@ -571,17 +601,20 @@ function instrucciones() {
 }
 const COLOR = ["#ffd83c", "#ff9c4a", "#ff6a60", LILA, "#b48cff", "#7ab0ff", TURQ, VERDE, CREMA, "#c8b8c8"];
 function puntajes() {
-  paisaje("noche", 200); velo(.72); letrero(avisoC > Date.now() ? "IMAGEN GUARDADA" : "MEJORES PUNTAJES", W / 2, 8, 2, "#ffd83c");
-  letrero(mira === SINFIN ? mira : mira === DIA ? "DEL DIA " + fecha() : "RUTA " + mira, W / 2, 32, 2, CREMA); flecha(72, 33, "izq", VERDE); flecha(242, 33, "der", VERDE);
-  zona(50, 26, 60, 26, () => accion("izq")); zona(210, 26, 60, 26, () => accion("der"));
-  for (let i = 0; i < LISTA; i++) { const f = filas(mira)[i], a = i < 5 ? 84 : 238, b = 58 + i % 5 * 18; if (i === nuevoPuesto && !parpadea()) continue;
+  paisaje("noche", 200); velo(.72); letrero(avisoC > Date.now() ? "IMAGEN GUARDADA" : "MEJORES PUNTAJES", W / 2, mira === DIA ? 4 : 8, 2, "#ffd83c"); const alto = mira === DIA ? 21 : 32, orilla = mira === DIA ? 8 : 0;
+  letrero(mira === SINFIN ? mira : mira === DIA ? (global() ? "MUNDIAL " : "DEL DIA ") + fecha() : "RUTA " + mira, W / 2, alto, 2, CREMA); flecha(72 - orilla, alto + 1, "izq", VERDE); flecha(242 + orilla, alto + 1, "der", VERDE);
+  zona(50, alto - 6, 60, 26, () => accion("izq")); zona(210, alto - 6, 60, 26, () => accion("der"));
+  const todos = mira === DIA && global(), yo = todos && !mundo.yo?.falta && mundo.yo;
+  if (todos) { if (mundo.ayer) letrero("AYER GANO " + mundo.ayer.n + " CON " + mundo.ayer.p, W / 2, 39, 1, VERDE); if (yo) letrero("TU PUESTO " + yo.i + " DE " + mundo.total + " - " + yo.p + " PUNTOS", W / 2, 137, 1, CREMA); }
+  else if (mira === DIA && (SERVIDOR || Q.has("mundo"))) letrero(buscando ? "BUSCANDO LA TABLA MUNDIAL" : "SIN INTERNET - PUNTAJES DE ESTE EQUIPO", W / 2, 39, 1, LILA);
+  for (let i = 0; i < LISTA; i++) { const f = (todos ? mundo.hoy : filas(mira))[i], a = i < 5 ? 84 : 238, b = mira === DIA ? 50 + i % 5 * 17 : 58 + i % 5 * 18; if ((todos ? yo && i === yo.i - 1 : i === nuevoPuesto) && !parpadea()) continue;
     if (mira === SINFIN) { letrero(String(i + 1).padStart(2, " ") + " " + (f ? f.n : "---"), a - 30, b, 2, f ? COLOR[i] : "#6a5478"); letrero(f ? String(f.p).padStart(5, "0") : "-----", a + 36, b - 1, 1, f ? CREMA : "#6a5478"); if (f && f.m) letrero(f.m + " M", a + 36, b + 8, 1, VERDE); }
     else letrero(String(i + 1).padStart(2, " ") + " " + (f ? f.n + " " + String(f.p).padStart(5, "0") : "--- -----"), a, b, 2, f ? COLOR[i] : "#6a5478"); }
   fila(botones(), 148, 116);
 }
 function iniciales() {
-  paisaje("noche", 200); velo(.72); const i = puesto(rutaHoy(), g.puntos);
-  letrero(i ? "PUESTO " + (i + 1) : "NUEVO RECORD", W / 2, 10, 3, "#ffd83c"); letrero(g.puntos + " PUNTOS", W / 2, 40, 2, CREMA);
+  paisaje("noche", 200); velo(.72); const i = g.dia && global() && mundo.yo ? mundo.yo.i - 1 : puesto(rutaHoy(), g.puntos);
+  letrero(rechazo ? "ELIGE OTRAS LETRAS" : i ? "PUESTO " + (i + 1) : "NUEVO RECORD", W / 2, 10, 3, "#ffd83c"); letrero(g.puntos + " PUNTOS", W / 2, 40, 2, CREMA);
   letras.forEach((c, k) => {
     const a = 100 + k * 60, si = k === cursor; if (si) { flecha(a - 5, 62, "arriba", VERDE); flecha(a - 5, 122, "abajo", VERDE); }
     if (!si || parpadea()) letrero(c, a, 78, 5, si ? CREMA : LILA); caja(si ? VERDE : "#6a5478", a - 14, 116, 28, 2);
@@ -661,7 +694,9 @@ Promise.all(NOMBRES.map(n => new Promise((ok, mal) => { const i = I[n] = new Ima
     const NV = +(Q.get("nivel") ?? -1); modo = "demo"; reloj = 1;
     if (VISTAS[Q.get("quiero")]) {
       g = Q.get("quiero") === "fin" ? Object.assign(Reglas.nuevo(1, 0), { puntos: 5670 }) : { puntos: 5670 }; modo = Q.get("quiero"); enRed = false; tras = Q.has("yo"); if (tras) guarda("tarrito_letras", "KAR"); if (Q.has("propia")) largo = [250, 400, 700]; elegido = +(Q.get("sel") || 0); pagina = elegido % 4; cursor = 1; letras = [..."KAR"]; clave = Q.get("clave") || ""; premio = PERSONAJES[+(Q.get("sel") || 1)]; if (Q.has("pj")) { abiertos = ["dorado"]; personaje = Q.get("pj"); } nuevoPuesto = 3;
-      tabla = { NORMAL: [["BOR", 8450], ["KAR", 7925], ["MAP", 6610], ["TLA", 5400], ["BOR", 4120], ["KAR", 3055], ["LAT", 1870]].map(([n, p]) => ({ n, p })) }; pantalla(); return;
+      tabla = { NORMAL: [["BOR", 8450], ["KAR", 7925], ["MAP", 6610], ["TLA", 5400], ["BOR", 4120], ["KAR", 3055], ["LAT", 1870]].map(([n, p]) => ({ n, p })) }; if (Q.has("mundo")) { const q = Q.get("mundo"); mira = DIA; nuevoPuesto = -1; g.dia = hoy(); g.puntos = q === "3" ? 27450 : 19320; tabla[DIA] = [["KAR", 19320], ["BOR", 16205]].map(([n, p]) => ({ n, p, d: hoy() }));
+        if (q !== "no") mundo = { dia: hoy(), hoy: [["LUZ", 34120], ["MAX", 31875], ["KAR", 27450], ["TOM", 26990], ["SOL", 25300], ["BOR", 24115], ["ANA", 23870], ["PIA", 22040], ["LEO", 21765], ["GAB", 20910]].map(([n, p]) => ({ n, p })), total: 230, yo: { i: q === "3" ? 3 : 14, p: g.puntos }, ayer: { n: "SOL", p: 35205 } }; }
+      pantalla(); return;
     }
     const RR = Reglas.RX, hay = (g, t, k, d) => g.vidas === 3 && g.cosas.some(c => c.tipo === t && c.carril === k && Math.abs(c.x + c.w / 2 - RR) < d);
     const c = { perro0: g => g.y > 36 && hay(g, "perro", 0, 8), perro1: g => g.agachado && hay(g, "perro", 1, 6), perro2: g => g.suelo && hay(g, "perro", 2, 6), gato0: g => g.y > 36 && hay(g, "gato", 0, 8), gato1: g => g.agachado && hay(g, "gato", 1, 6), gato2: g => g.suelo && hay(g, "gato", 2, 6), paloma0: g => g.y > 36 && hay(g, "paloma", 0, 8), paloma1: g => g.agachado && hay(g, "paloma", 1, 6), paloma2: g => g.suelo && hay(g, "paloma", 2, 6),
