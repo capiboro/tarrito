@@ -1,5 +1,5 @@
 // Dibujo, teclado y sonido del microjuego. index.html?tv=1 = juega solo, sin sonido ni instrucciones.
-const { MEJORAS, NIVELES, TIROS, VILLANOS } = Reglas, K = 1.4;
+const { MEJORAS, NIVELES, TIROS, VILLANOS, DERROTAS, HUIDA, VIAJE, LANZA, LLENA, COLA } = Reglas, K = 1.4;
 // dos medidas: el juego se ve en 480x270 (camara lejos) y los menus en 320x180 (letra grande); en pantalla ocupan lo mismo
 let W = 320, H = 180, PISO = 158, RX = 62;
 const py = v => v * K - (Reglas.PISO * K - PISO);     // de unidades de juego a pixeles (x: solo por K)
@@ -7,10 +7,10 @@ const Q = new URLSearchParams(location.search), TV = Q.has("tv") || !!window.MOD
 const lienzo = document.getElementById("c"), pincel = lienzo.getContext("2d"); let x = pincel;
 const grande = si => { [W, H, PISO, RX] = si ? [480, 270, 236, Math.round(Reglas.RX * K)] : [320, 180, 158, 62]; };
 function medida() { grande(!VISTAS[modo]); if (lienzo.width !== W) { lienzo.width = W; lienzo.height = H; } }
-const NOMBRES = ["robot_espia", "robot_cerrado", "vida12", "vida14", "platano", "lata", "pescado", "dorada", "iman", "escudo", "grito", "muerto", "flor", "robot", "robot_cuerpo", "robot_tapa", "casa", "titulo", ...["raton", "mosca", "bolsa", "esmog"].flatMap(v => ["vil_" + v + 1, "vil_" + v + 2, "vil_" + v + 3, "cam_" + v, "cam_" + v + "_r"]), "rata1", "rata2", "resorte1", "resorte2", "avion1", "avion2", "papel1", "papel2", "papel3", "panal1", "panal2", "monton", "bolsita1", "bolsita2", "gigante", "nube1", "nube2", "nube3", "columna", "bolsa1", "bolsa2", "humo", ...["iman", "grito", "muerto"].map(n => "mini_" + n), "giro", "robot_feliz3", "robot_salto", ...["mapache", "tlacuache"].flatMap(p => ["quieto", "c1", "c2", "c3", "c4", "c5", "c6", "baja1", "baja2", "salta", "golpe", "muerto", "feliz"].map(n => p + "_" + n)), "reciclaje", ...["dia", "tarde", "noche"].flatMap(h => ["cielo", "ciudad", "cerros", "suelo", "cielog", "tierra"].map(c => "fondo_" + c + "_" + h)), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => "neumatico" + i),
+const NOMBRES = ["robot_espia", "robot_cerrado", "vida12", "vida14", "platano", "lata", "pescado", "dorada", "iman", "escudo", "grito", "muerto", "flor", "robot", "robot_cuerpo", "robot_tapa", "casa", "titulo", ...["raton", "mosca", "bolsa", "esmog"].flatMap(v => ["vil_" + v + 1, "vil_" + v + 2, "vil_" + v + 3, "cam_" + v, "cam_" + v + "_r", "nave_" + v + 1, "nave_" + v + 2]), "rata1", "rata2", "resorte1", "resorte2", "avion1", "avion2", "papel1", "papel2", "papel3", "panal1", "panal2", "monton", "bolsita1", "bolsita2", "gigante", "nube1", "nube2", "nube3", "columna", "bolsa1", "bolsa2", "humo", ...["iman", "grito", "muerto"].map(n => "mini_" + n), ...["robot", "mapache", "tlacuache"].flatMap(p => [p + "_lanza1", p + "_lanza2"]), "giro", "robot_feliz3", "robot_salto", ...["mapache", "tlacuache"].flatMap(p => ["quieto", "c1", "c2", "c3", "c4", "c5", "c6", "baja1", "baja2", "salta", "golpe", "muerto", "feliz"].map(n => p + "_" + n)), "reciclaje", ...["dia", "tarde", "noche"].flatMap(h => ["cielo", "ciudad", "cerros", "suelo", "cielog", "tierra"].map(c => "fondo_" + c + "_" + h)), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => "neumatico" + i),
   ...[1, 2, 3, 4].flatMap(i => ["perro" + i, "vuela" + i]), ...[1, 2, 3, 4, 5, 6, 7].map(i => "calico" + i), "acecha2", "acecha3", ...[1, 2, 3, 4, 5, 6].flatMap(i => ["cuerpo", "tapa", "dolor"].map(p => "corre" + i + "_" + p))];
-/* imagenes ["robot_espia","robot_cerrado","vida12","vida14","platano","lata","pescado","dorada","iman","escudo","grito","muerto","flor","robot","robot_cuerpo","robot_tapa","casa","titulo","vil_raton1","vil_raton2","vil_raton3","cam_raton","cam_raton_r","vil_mosca1","vil_mosca2","vil_mosca3","cam_mosca","cam_mosca_r","vil_bolsa1","vil_bolsa2","vil_bolsa3","cam_bolsa","cam_bolsa_r","vil_esmog1","vil_esmog2","vil_esmog3","cam_esmog","cam_esmog_r","rata1","rata2","resorte1","resorte2","avion1","avion2","papel1","papel2","papel3","panal1","panal2","monton","bolsita1","bolsita2","gigante","nube1","nube2","nube3","columna","bolsa1","bolsa2","humo","mini_iman","mini_grito","mini_muerto","giro","robot_feliz3","robot_salto","mapache_quieto","mapache_c1","mapache_c2","mapache_c3","mapache_c4","mapache_c5","mapache_c6","mapache_baja1","mapache_baja2","mapache_salta","mapache_golpe","mapache_muerto","mapache_feliz","tlacuache_quieto","tlacuache_c1","tlacuache_c2","tlacuache_c3","tlacuache_c4","tlacuache_c5","tlacuache_c6","tlacuache_baja1","tlacuache_baja2","tlacuache_salta","tlacuache_golpe","tlacuache_muerto","tlacuache_feliz","reciclaje","fondo_cielo_dia","fondo_ciudad_dia","fondo_cerros_dia","fondo_suelo_dia","fondo_cielog_dia","fondo_tierra_dia","fondo_cielo_tarde","fondo_ciudad_tarde","fondo_cerros_tarde","fondo_suelo_tarde","fondo_cielog_tarde","fondo_tierra_tarde","fondo_cielo_noche","fondo_ciudad_noche","fondo_cerros_noche","fondo_suelo_noche","fondo_cielog_noche","fondo_tierra_noche","neumatico0","neumatico1","neumatico2","neumatico3","neumatico4","neumatico5","neumatico6","neumatico7","perro1","vuela1","perro2","vuela2","perro3","vuela3","perro4","vuela4","calico1","calico2","calico3","calico4","calico5","calico6","calico7","acecha2","acecha3","corre1_cuerpo","corre1_tapa","corre1_dolor","corre2_cuerpo","corre2_tapa","corre2_dolor","corre3_cuerpo","corre3_tapa","corre3_dolor","corre4_cuerpo","corre4_tapa","corre4_dolor","corre5_cuerpo","corre5_tapa","corre5_dolor","corre6_cuerpo","corre6_tapa","corre6_dolor"] */
-const EDICION = "7";                               // sube en cada publicacion, igual que version.txt y los ?v= de index.html
+/* imagenes ["robot_espia","robot_cerrado","vida12","vida14","platano","lata","pescado","dorada","iman","escudo","grito","muerto","flor","robot","robot_cuerpo","robot_tapa","casa","titulo","vil_raton1","vil_raton2","vil_raton3","cam_raton","cam_raton_r","nave_raton1","nave_raton2","vil_mosca1","vil_mosca2","vil_mosca3","cam_mosca","cam_mosca_r","nave_mosca1","nave_mosca2","vil_bolsa1","vil_bolsa2","vil_bolsa3","cam_bolsa","cam_bolsa_r","nave_bolsa1","nave_bolsa2","vil_esmog1","vil_esmog2","vil_esmog3","cam_esmog","cam_esmog_r","nave_esmog1","nave_esmog2","rata1","rata2","resorte1","resorte2","avion1","avion2","papel1","papel2","papel3","panal1","panal2","monton","bolsita1","bolsita2","gigante","nube1","nube2","nube3","columna","bolsa1","bolsa2","humo","mini_iman","mini_grito","mini_muerto","robot_lanza1","robot_lanza2","mapache_lanza1","mapache_lanza2","tlacuache_lanza1","tlacuache_lanza2","giro","robot_feliz3","robot_salto","mapache_quieto","mapache_c1","mapache_c2","mapache_c3","mapache_c4","mapache_c5","mapache_c6","mapache_baja1","mapache_baja2","mapache_salta","mapache_golpe","mapache_muerto","mapache_feliz","tlacuache_quieto","tlacuache_c1","tlacuache_c2","tlacuache_c3","tlacuache_c4","tlacuache_c5","tlacuache_c6","tlacuache_baja1","tlacuache_baja2","tlacuache_salta","tlacuache_golpe","tlacuache_muerto","tlacuache_feliz","reciclaje","fondo_cielo_dia","fondo_ciudad_dia","fondo_cerros_dia","fondo_suelo_dia","fondo_cielog_dia","fondo_tierra_dia","fondo_cielo_tarde","fondo_ciudad_tarde","fondo_cerros_tarde","fondo_suelo_tarde","fondo_cielog_tarde","fondo_tierra_tarde","fondo_cielo_noche","fondo_ciudad_noche","fondo_cerros_noche","fondo_suelo_noche","fondo_cielog_noche","fondo_tierra_noche","neumatico0","neumatico1","neumatico2","neumatico3","neumatico4","neumatico5","neumatico6","neumatico7","perro1","vuela1","perro2","vuela2","perro3","vuela3","perro4","vuela4","calico1","calico2","calico3","calico4","calico5","calico6","calico7","acecha2","acecha3","corre1_cuerpo","corre1_tapa","corre1_dolor","corre2_cuerpo","corre2_tapa","corre2_dolor","corre3_cuerpo","corre3_tapa","corre3_dolor","corre4_cuerpo","corre4_tapa","corre4_dolor","corre5_cuerpo","corre5_tapa","corre5_dolor","corre6_cuerpo","corre6_tapa","corre6_dolor"] */
+const EDICION = "8";                               // sube en cada publicacion, igual que version.txt y los ?v= de index.html
 const I = {};
 const caja = (c, a, b, w, h, k) => { (k || x).fillStyle = c; (k || x).fillRect(Math.round(a), Math.round(b), w, h); };
 // tv=1: 16:9 corrido a la derecha, porque el marco tapa el borde izquierdo. tv=alto: solo 202 px de ancho, para una pantalla casi cuadrada
@@ -27,7 +27,7 @@ function texto(s, a, b, e, c, centro) {
 }
 
 // ---------- letras de 5x7 para titulos y avisos (cada signo es una fila: codigo - 48)
-const GRANDES = Object.fromEntries("W:AAAEEKA|Ñ:>0AIECA|A:>AAOAAA|B:NAANAAN|C:?@@@@@?|D:NAAAAAN|E:O@@N@@O|F:O@@N@@@|G:?@@CAA?|H:AAAOAAA|I:O44444O|J:72222B<|K:ABDHDBA|L:@@@@@@O|M:AKEEAAA|N:AIIECCA|O:>AAAAA>|P:NAAN@@@|Q:>AAAEB=|R:NAANDBA|S:?@@>11N|T:O444444|U:AAAAAA>|V:AAAAA:4|X:AA:4:AA|Y:AA:4444|Z:O1248@O|0:>ACEIA>|1:4<4444>|2:>A168@O|3:N11>11N|4:26:BO22|5:O@N11A>|6:>@@NAA>|7:O124888|8:>AA>AA>|9:>AA?11>|-:000O000|+:044O440|!:4444404|.:0000044|?:>A16404|,:0000448".split("|").map(s => [s[0], [...s.slice(2)].map(q => q.charCodeAt(0) - 48)]));
+const GRANDES = Object.fromEntries("W:AAAEEKA|Ñ:>0AIECA|A:>AAOAAA|B:NAANAAN|C:?@@@@@?|D:NAAAAAN|E:O@@N@@O|F:O@@N@@@|G:?@@CAA?|H:AAAOAAA|I:O44444O|J:72222B<|K:ABDHDBA|L:@@@@@@O|M:AKEEAAA|N:AIIECCA|O:>AAAAA>|P:NAAN@@@|Q:>AAAEB=|R:NAANDBA|S:?@@>11N|T:O444444|U:AAAAAA>|V:AAAAA:4|X:AA:4:AA|Y:AA:4444|Z:O1248@O|0:>ACEIA>|1:4<4444>|2:>A168@O|3:N11>11N|4:26:BO22|5:O@N11A>|6:>@@NAA>|7:O124888|8:>AA>AA>|9:>AA?11>|-:000O000|+:044O440|!:4444404|.:0000044|?:>A16404|,:0000448|/:11248@@".split("|").map(s => [s[0], [...s.slice(2)].map(q => q.charCodeAt(0) - 48)]));
 function letrero(s, a, b, e, c, sombra) {           // centrado en a; con sombra para los titulos
   s = String(s); a = Math.round(a - (s.length * 6 - 1) * e / 2);
   const pasa = (col, m, d) => [...s].forEach((ch, i) => GRANDES[ch]?.forEach((g, f) => { for (let k = 0; k < 5; k++) if (g & (16 >> k)) caja(col, a + (i * 6 + k) * e - m, b + f * e - m + d, e + 2 * m, e + 2 * m); }));
@@ -104,6 +104,9 @@ function volando() {
   const x1 = META() + EMBUDO[0], y1 = PISO - 4 - I.reciclaje.height + EMBUDO[1];
   for (const { s, t } of vuelos) { const u = t / 30, a = RX + (x1 - RX) * u, b = PISO - 68 + (y1 - PISO + 68) * u - Math.sin(u * Math.PI) * 34; x.drawImage(s, Math.round(a - s.width / 2), Math.round(b - s.height / 2)); }
 }
+// lanzar el paquete: lo levanta sobre la cabeza y lo suelta con el brazo estirado
+const tirando = g => { const c = g.jefe && g.jefe.cubo; return !!c && c.t < 12 && !g.agachado && !duele && !g.fin && g.poder !== "muerto"; };
+const PALMA = { mapache: [46, 72], tlacuache: [52, 71] };
 function robot(g) {
   if (g.invul && !g.escudo && g.t % 8 < 3 && !g.fin && !duele) return;
   const base = PISO + 3 - Math.round(g.y * K);
@@ -117,8 +120,10 @@ function robot(g) {
     return;
   }
   const n = g.fin ? 1 : g.suelo ? Math.floor(g.mundo / 11) % 6 : g.vy > -.6 ? 2 : 3, X = Math.round(RX + 5 - OJOS[n]), s = p => R["corre" + (n + 1) + "_" + p], Y = base - s("cuerpo").height;
-  if (animal()) pose(duele || g.fin ? "golpe" : g.suelo ? "c" + (n + 1) : "salta", base);
-  if (!animal()) { x.drawImage(s("cuerpo"), X, Y); if (duele || (g.fin && !TV)) x.drawImage(s("dolor"), X, Y); x.drawImage(s("tapa"), X, Y); }
+  const tira = tirando(g);
+  if (tira) { const n = "lanza" + (g.jefe.cubo.t < -2 ? 1 : 2); if (animal()) pose(n, base); else { const q = R["robot_" + n]; x.drawImage(q, RX - 72, base - q.height); } }
+  else if (animal()) pose(duele || g.fin ? "golpe" : g.suelo ? "c" + (n + 1) : "salta", base);
+  if (!animal() && !tira) { x.drawImage(s("cuerpo"), X, Y); if (duele || (g.fin && !TV)) x.drawImage(s("dolor"), X, Y); x.drawImage(s("tapa"), X, Y); }
   if (g.escudo) { x.strokeStyle = g.t % 20 < 10 ? "#de76ec" : "#fff"; x.lineWidth = 1; x.beginPath(); x.ellipse(RX + .5, base - 34.5, 33, 38, 0, 0, 7); x.stroke(); }
   if (g.poder === "iman") for (let i = 0; i < 3; i++) { const r = (g.t + i * 10) % 30; x.globalAlpha = 1 - r / 30; x.strokeStyle = "#ff6a60"; x.beginPath(); x.arc(RX + 12.5, base - 42.5, (34 - r) * K, -1, 1); x.stroke(); x.globalAlpha = 1; }
   if (g.gritoT) for (let i = 0; i < 3; i++) { x.strokeStyle = "#ffe67a"; x.beginPath(); x.arc(RX + 14.5, base - 45.5, ((45 - g.gritoT) * 3 + i * 9) * K, -.8, .8); x.stroke(); }
@@ -154,26 +159,64 @@ const ALTURA = [14, 58, 98], PLATAFORMA = 60;
 const CAMIONES = {                                  // baja: cuanto mas adelante del camino va, para que cada canon quede en su carril; pie: tabla de la plataforma; ruedas; humo; luces
   raton: { baja: 21, pie: 81, ruedas: [64, 120, 175], humo: [[141, 0], [161, 0]], luces: [94, 52, 11] }, mosca: { baja: 16, pie: 81, ruedas: [62, 116, 170], humo: [[184, 14]], luces: [97, 55, 13] },
   bolsa: { baja: 19, pie: 83, ruedas: [67, 117, 165], humo: [], luces: [90, 50, 9] }, esmog: { baja: 21, pie: 81, ruedas: [65, 121, 176], humo: [[140, 1], [158, 1], [175, 1]], luces: [97, 54, 11] } };
+// cubo de basura compactada, de 19x19: se arma una vez
+let cubo_ = null;
+function cubo(a, b, e = 1) {
+  if (!cubo_) {
+    cubo_ = Object.assign(document.createElement("canvas"), { width: 21, height: 21 }); const k = cubo_.getContext("2d"), p = (c, a, b, w, h) => caja(c, a, b, w, h, k); k.imageSmoothingEnabled = false;
+    p("#160c1c", 1, 0, 19, 21); p("#160c1c", 0, 1, 21, 19); p("#6a4a3a", 1, 1, 19, 19); k.save(); k.beginPath(); k.rect(1, 1, 19, 19); k.clip();      // la misma basura del juego, apretada
+    for (const [n, a, b, g] of [["pescado", 9, 3, .5], ["platano", 1, -3, .2], ["lata", 12, 6, -.5], ["platano", 8, 12, 2.6], ["lata", -3, 9, 1.2], ["pescado", -4, 15, -.2]]) { const q = I[n]; k.save(); k.translate(a + 5, b + 5); k.rotate(g); k.drawImage(q, Math.round(-q.width / 2), Math.round(-q.height / 2)); k.restore(); }
+    k.restore(); k.globalAlpha = .45; p("#fff", 1, 1, 19, 2); p("#fff", 1, 1, 2, 19); p("#160c1c", 2, 18, 18, 2); p("#160c1c", 18, 2, 2, 18); k.globalAlpha = 1; p("#160c1c", 9, 0, 4, 21); p("#de76ec", 10, 1, 2, 19);
+  } const l = Math.round(21 * e); x.drawImage(cubo_, Math.round(a - l / 2), Math.round(b - l / 2), l, l);
+}
+// globo con lo que dice un villano, letra por letra; p: donde apunta
+function dice_(t, n, medio, y, p) {
+  const w = t.length * 6 + 15, c = Math.round(Math.max(8, Math.min(W - w - 8 - (TV ? CORRE : 0), medio - w / 2)));
+  caja("#160c1c", c, y, w, 21); caja("#fff4c4", c + 2, y + 2, w - 4, 17); for (let i = 0; i < 9; i++) { caja("#160c1c", p - 6 + i, y + 19 + i, 14 - i, 1); caja("#fff4c4", p - 4 + i, y + 18 + i, Math.max(1, 10 - i), 1); }
+  [...t.slice(0, n)].forEach((ch, i) => GRANDES[ch]?.forEach((q, f) => { for (let k = 0; k < 5; k++) if (q & (16 >> k)) caja("#3a1030", c + 8 + i * 6 + k, y + 7 + f, 1, 1); }));
+}
+const humea = (a, b, t, n, c = "#8a8494") => { for (let i = 0; i < n; i++) { const u = (t + i * 11) % 44, r = Math.round(7 + u / 3); x.globalAlpha = Math.min(1, 1.5 * (1 - u / 44)); const p = Math.round(a + Math.sin(i * 5) * 14 + u * .3), q = Math.round(b - u * .9), h = Math.round(r / 4); caja("#4a4454", p + h - 1, q - 1, r - 2 * h + 2, r + 2); caja("#4a4454", p - 1, q + h - 1, r + 2, r - 2 * h + 2); caja(c, p + h, q, r - 2 * h, r); caja(c, p, q + h, r, r - 2 * h); caja("#d8d4e0", p + h, q + 1, Math.max(1, r - 3 * h), 2); } x.globalAlpha = 1; };
+// la nave sale del camion, se queda flotando mientras el villano habla y se pierde arriba a la derecha
+const PARADA = g => (Reglas.JX - g.corre) * K - 32;
+function nave(g) {
+  const j = g.jefe; if (!j || !j.gana || j.fin < HUIDA.sube) return; const s = I["nave_" + g.villano + (1 + Math.floor(j.fin / 5) % 2)], q = j.fin - HUIDA.sube, u = Math.min(1, q / 32), e = 1 - (1 - u) ** 3, v = Math.max(0, j.fin - HUIDA.vuela);
+  const a = PARADA(g) + (1 - e) * 60 + v * v * .055 - Math.min(v, 14) * 1.2, alto = 172 - s.height, b = alto + (1 - e) * 80 + Math.sin(j.fin / 11) * 4 * e - v * v * .016; x.drawImage(s, Math.round(a), Math.round(b));
+  if (j.fin >= HUIDA.habla && j.fin < HUIDA.vuela + 12) { const t = DERROTAS[g.villano][j.derrota]; dice_(t, Math.floor((j.fin - HUIDA.habla) / 2), a + 4 - t.length * 3 - 7, 46, Math.round(a - 12)); }
+}
+// cuanto falta para el proximo cubo, sobre la cabeza de Tarrito; y el cubo en viaje
+function cargando(g) {
+  const j = g.jefe; if (!j || !j.tapados || j.fase || j.sale) return; const n = LLENA, a = RX - n * 4, piso = PISO + 3 - Math.round(g.y * K), b = piso - (g.agachado ? 55 : j.cubo && j.cubo.t < 0 ? 96 : 83);
+  for (let i = 0; i < n; i++) { caja("#160c1c", a + i * 8, b, 7, 7); caja(i < j.carga ? "#ffd83c" : "#6a5478", a + i * 8 + 1, b + 1, 5, 5); }
+  if (!j.cubo) return; const t = j.cubo.t, dispara = !animal(), bx = RX + (dispara ? 38 : 28), by = dispara ? 40 : 36;      // Tarrito dispara con la mano izquierda hecha canon; los demas lanzan
+  if (dispara && tirando(g)) {
+    if (t < -2) for (let i = 0; i < 5; i++) { const r = 16 - (t + 32 + i * 3) % 16, w = i * 1.26 + t * .1; caja(i % 2 ? "#ffd83c" : "#fff6b0", bx + 2 + Math.cos(w) * r, piso - 35 + Math.sin(w) * r, 2, 2); }      // junta fuerza
+    else if (t < 5) { const r = 9 - Math.abs(t - 1); caja("#ff9a2c", bx - 3, piso - 42 - r, 7, 2 * r); caja("#ff9a2c", bx - 1, piso - 42 - 4, r + 7, 9); caja("#fff6b0", bx - 1, piso - 42 - r + 3, 4, 2 * r - 6); caja("#fff6b0", bx, piso - 42 - 2, r + 3, 5); }
+  }
+  if (t < 0) { if (dispara) return; const [p, q] = tirando(g) ? t < -2 ? PALMA[personaje] : [98, 40] : [72, 58]; return cubo(RX - 72 + p, piso - q + (t < -12 ? (-12 - t) * 3 : 0)); }
+  const u = t / VIAJE, x0 = bx, y0 = PISO - j.cubo.y * K - by, x1 = j.x * K + 2, y1 = PISO - ALTURA[j.cubo.k]; cubo(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * (dispara ? 5 : 22), dispara ? Math.min(1, .4 + t * .12) : 1);
+  if (dispara && t > 3) for (let i = 1; i < 4; i++) { const v = Math.max(0, u - i * .06); x.globalAlpha = .5 - i * .12; caja("#fff6b0", x0 + (x1 - x0) * v - 6, y0 + (y1 - y0) * v - Math.sin(v * Math.PI) * 5 - 3 + i, 9, 6 - i); x.globalAlpha = 1; }
+}
 function camion(g) {
-  const j = g.jefe; if (!j || j.fuera) return;
-  const v = g.villano, m = CAMIONES[v], s = I["cam_" + v], luz = I["cam_" + v + "_r"], a = Math.round(j.x * K), quieta = j.fase === "habla", b = PISO + m.baja - s.height - (j.t % (quieta ? 16 : 10) < (quieta ? 8 : 5) ? 1 : 0);
+  const j = g.jefe; if (!j || j.fuera) return; const falla = j.gana ? (j.fin % 4 < 2 ? 1 : -1) : j.golpe && j.golpe % 4 < 2 ? 2 : 0;
+  const v = g.villano, m = CAMIONES[v], s = I["cam_" + v], luz = I["cam_" + v + "_r"], a = Math.round(j.x * K) + falla, quieta = j.fase === "habla", b = PISO + m.baja - s.height - (j.t % (quieta ? 16 : 10) < (quieta ? 8 : 5) ? 1 : 0);
   x.globalAlpha = .55; x.fillStyle = "#160c1c"; x.beginPath(); x.ellipse(a + 124, PISO + m.baja - 1, 112, 6, 0, 0, 7); x.fill(); x.globalAlpha = 1;
   m.humo.forEach(([p, q], n) => { for (let i = 0; i < 3; i++) { const u = (j.t + i * 14 + n * 6) % 42; x.globalAlpha = .8 * (1 - u / 42); caja(v === "esmog" ? "#6a4a80" : "#6e6474", a + p + u * .5 - 4, b + q - 2 - u * .5, 7 + u / 5, 7 + u / 5); } }); x.globalAlpha = 1;
   x.drawImage(s, a, b);
   const gira = j.t * (j.fase === "entra" ? .16 : -.16) * (quieta ? 0 : 1);
   for (const c of m.ruedas) { caja("#b8a4a0", a + c - 5, b + 124, 11, 11); caja("#3a3034", a + c, b + 129, 1, 1); for (let i = 0; i < 5; i++) caja("#3a3034", a + c + Math.round(Math.cos(gira + i * 1.2566) * 4), b + 129 + Math.round(Math.sin(gira + i * 1.2566) * 4), 1, 1); }
   const tira = j.boca > 4 || (j.tiro && j.lanza < 7), grita = quieta && j.dice % 14 < 7 && j.dice < 90, e = I["vil_" + v + (j.sale ? 3 : tira || grita ? 2 : 1)], ex = a + PLATAFORMA + I["vil_" + v + 1].width - e.width, ey = b + m.pie - e.height + (tira && !j.sale ? 1 : 0);
-  x.drawImage(e, ex, ey);
+  if (!j.gana || j.fin < HUIDA.sube) x.drawImage(e, ex, ey);
   if (v === "mosca" && j.sale) for (let i = 0; i < 6; i++) { const u = (j.t * 1.2 + i * 7) % 30; caja(i % 2 ? "#aee614" : "#7fb00c", ex + 5 - i + Math.sin(i * 4) * u * .3, ey + 18 - u * .5 + u * u * .06, 2, 2); }      // se le derrama el te
   const roja = k => x.drawImage(luz, 0, m.luces[k], 34, 9, a, b + m.luces[k], 34, 9);
   if (j.fase === "entra") { if (j.t % 34 < 17) for (const k of [0, 1, 2]) roja(k); }      // luces de reversa
   else if (j.va !== null && (!j.tiro || j.t % 8 < 5)) roja(j.va);
+  if (j.tapados) j.tapados.forEach((t, k) => { if (!t) return; cubo(a + 2, PISO - ALTURA[k]); if (!j.gana) humea(a - 8, PISO - ALTURA[k] - 8, j.t + k * 9, 2); });
+  if (j.golpe > 8) { const c = PISO - ALTURA[[2, 1, 0].filter(k => j.tapados[k]).pop()]; for (let i = 0; i < 6; i++) caja(i % 2 ? "#fff6b0" : "#ffd83c", a + Math.cos(i * 1.05) * (26 - j.golpe), c + Math.sin(i * 1.05) * (26 - j.golpe), 3, 3); }
+  if (j.gana) { humea(a + 16, b + 44, j.fin, 6); humea(a + 60, b + 30, j.fin + 7, 7, "#a8a2b0"); humea(a + 110, b + 34, j.fin + 3, 7); }
   if (j.boca > 15) { const c = PISO - ALTURA[j.va ?? 0]; caja("#fff0b0", a - 7, c - 6, 9, 13); caja("#ff9a2c", a - 13, c - 3, 6, 7); }      // fogonazo
   if (j.tiro && j.t % 10 < 7) { const y = PISO - ALTURA[j.va]; flecha(a - 26, y - 5, "izq", "#ff5a5a"); caja("#ff5a5a", a - 20, y - 1, 9, 3); letrero("!", a - 5, y - 7, 2, "#ff5a5a"); }
   if (quieta) {                                     // lo que dice al llegar, letra por letra
-    const t = VILLANOS[v].frases[j.frase], w = t.length * 6 + 15, c = Math.max(8, Math.min(W - w - 8 - (TV ? CORRE : 0), ex + e.width / 2 - w / 2)), y = b - 25, p = ex + e.width / 2 - 4;
-    caja("#160c1c", c, y, w, 21); caja("#fff4c4", c + 2, y + 2, w - 4, 17); for (let i = 0; i < 9; i++) { caja("#160c1c", p - 6 + i, y + 19 + i, 14 - i, 1); caja("#fff4c4", p - 4 + i, y + 18 + i, Math.max(1, 10 - i), 1); }
-    [...t.slice(0, Math.floor(j.dice / 2))].forEach((ch, i) => GRANDES[ch]?.forEach((q, f) => { for (let k = 0; k < 5; k++) if (q & (16 >> k)) caja("#3a1030", c + 8 + i * 6 + k, y + 7 + f, 1, 1); }));
+    dice_(VILLANOS[v].frases[j.frase], Math.floor(j.dice / 2), ex + e.width / 2, b - 25, ex + e.width / 2 - 4);
   }
 }
 const sombra = (a, w, alto) => { const m = Math.max(4, w - alto / 4) / 2; x.fillStyle = "#2e1628"; x.beginPath(); x.ellipse(Math.round(a), PISO + 3, m, 3, 0, 0, 7); x.fill(); };
@@ -206,14 +249,14 @@ function pintar(g) {
   }
   if (modo === "juega" && !g.fin) { caja("#160c1c", 356, 9, 21, 21); caja("#fff4c4", 361, 13, 4, 13); caja("#fff4c4", 368, 13, 4, 13); }
   if (g.nivel >= 0 && !TV) {                       // recorrido: de la casa al punto de reciclaje
-    const u = Math.max(0, Math.min(1, g.sinfin ? 1 - (g.proxJefe - g.mundo) / Reglas.METRO / Reglas.TRAMO : g.mundo / g.meta)); caja("#160c1c", 178, 15, 124, 7); caja("#3fd9b8", 179, 16, Math.round(122 * u), 5); if (g.sinfin) { caja("#160c1c", 299, 11, 6, 15); caja(u < 1 || g.t % 20 < 10 ? "#ff5a5a" : "#fff4c4", 300, 12, 4, 13); } x.drawImage(I.vida14, Math.round(172 + 122 * u), 10);
-    if (g.etapa === "corre") letrero(Reglas.metros(g) + " M", 240, 30, 2, "#fff4c4");
+    const u = Math.max(0, Math.min(1, g.sinfin ? 1 - (g.proxJefe - g.mundo) / Reglas.METRO / Reglas.TRAMO : (g.mundo - g.pelea) / g.ruta)); caja("#160c1c", 178, 15, 124, 7); caja("#3fd9b8", 179, 16, Math.round(122 * u), 5); if (g.sinfin) { caja("#160c1c", 299, 11, 6, 15); caja(u < 1 || g.t % 20 < 10 ? "#ff5a5a" : "#fff4c4", 300, 12, 4, 13); } x.drawImage(I.vida14, Math.round(172 + 122 * u), 10);
+    if (g.etapa === "corre" && !(!g.sinfin && g.jefe)) letrero(Reglas.metros(g) + " M", 240, 30, 2, "#fff4c4"); else if (g.jefe && g.jefe.tapados && !g.jefe.gana) letrero(VILLANOS[g.villano].nombre, 240, 30, 1, "#ff9c4a");
   }
   sombra(RX, 44, g.y * K); for (const c of g.cosas) { const alto = c.clase === "peligro" ? c.alza || 0 : Reglas.PISO - c.y - c.h; if (alto < 70) sombra((c.x + c.w / 2) * K, c.w * (c.clase === "peligro" ? 1.1 : 1.5), Math.max(0, alto * K)); }
   if (modo !== "demo" && g.nivel >= 0 && g.etapa === "corre") casillas(g);
-  camion(g); for (const c of g.cosas) if (c.clase !== "peligro") cosa(c, g);
+  camion(g); nave(g); for (const c of g.cosas) if (c.clase !== "peligro") cosa(c, g);
   robot(g); for (const c of g.cosas) if (c.clase === "peligro") cosa(c, g);
-  volando();
+  volando(); cargando(g);
   for (const t of trozos) x.drawImage(t.s, Math.round(t.x), Math.round(t.y));
   if (chispa) x.drawImage(I.humo, RX + 8, py(Reglas.PISO - g.y) - 38);
   for (const a of g.avisos) if (TV) texto(a.txt, a.x * K, py(a.y), 4, "#96ff8c"); else letrero(a.txt, a.x * K + 10, py(a.y), 1, a.txt === "LLENO" ? "#ff8a7a" : "#96ff8c");
@@ -234,7 +277,7 @@ function maestro() {
   c.threshold.value = -24; c.ratio.value = 10; c.attack.value = .003; c.release.value = .15; v.gain.value = 1.3; c.connect(v).connect(audio.destination); return salida = c;
 }
 function pip(f0, f1, d, tipo = "square", v = .05) { if (TV || modo === "demo" || !conSonido || !audio) return; nota(f0, f1, audio.currentTime, d, tipo, v * 5, maestro()); }
-const SONIDO = { salto: () => pip(220, 620, .16), traga: () => pip(520, 1040, .09), mejora: () => { pip(440, 1320, .3); }, golpe: () => pip(300, 60, .3, "sawtooth", .08), entrega: () => pip(660, 1320, .06), llega: () => pip(330, 990, .35), nivel: () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => pip(f, f, .14), i * 110)); }, agacha: () => pip(180, 90, .08, "triangle", .15), escudo: () => pip(900, 300, .2), fin: () => pip(400, 50, .8, "sawtooth", .08), usa: () => pip(330, 1320, .25), nada: () => pip(160, 120, .1), grito: () => { [0, 90, 180].forEach(t => setTimeout(() => pip(620, 980, .1, "sawtooth", .08), t)); }, racha: () => { [660, 880, 1320].forEach((f, i) => setTimeout(() => pip(f, f, .09), i * 60)); }, reversa: () => pip(988, 988, .16, "square", .035), habla: () => { [0, 90, 180, 270].forEach((t, i) => setTimeout(() => pip(150 + i % 2 * 50, 110, .08, "sawtooth", .06), t)); }, jefe: () => { [0, 260].forEach(t => setTimeout(() => pip(196, 185, .22, "sawtooth", .07), t)); }, abre: () => pip(120, 240, .2, "sawtooth", .05), lanza: () => pip(500, 140, .15, "square", .05), huye: () => pip(160, 700, .6, "sawtooth", .05), guia: () => { [523, 784, 1047].forEach((f, i) => setTimeout(() => pip(f, f, .12), i * 90)); } };
+const SONIDO = { salto: () => pip(220, 620, .16), traga: () => pip(520, 1040, .09), mejora: () => { pip(440, 1320, .3); }, golpe: () => pip(300, 60, .3, "sawtooth", .08), entrega: () => pip(660, 1320, .06), llega: () => pip(330, 990, .35), nivel: () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => pip(f, f, .14), i * 110)); }, agacha: () => pip(180, 90, .08, "triangle", .15), escudo: () => pip(900, 300, .2), fin: () => pip(400, 50, .8, "sawtooth", .08), usa: () => pip(330, 1320, .25), nada: () => pip(160, 120, .1), grito: () => { [0, 90, 180].forEach(t => setTimeout(() => pip(620, 980, .1, "sawtooth", .08), t)); }, racha: () => { [660, 880, 1320].forEach((f, i) => setTimeout(() => pip(f, f, .09), i * 60)); }, reversa: () => pip(988, 988, .16, "square", .035), habla: () => { [0, 90, 180, 270].forEach((t, i) => setTimeout(() => pip(150 + i % 2 * 50, 110, .08, "sawtooth", .06), t)); }, jefe: () => { [0, 260].forEach(t => setTimeout(() => pip(196, 185, .22, "sawtooth", .07), t)); }, abre: () => pip(120, 240, .2, "sawtooth", .05), lanza: () => pip(500, 140, .15, "square", .05), huye: () => pip(160, 700, .6, "sawtooth", .05), arma: () => { pip(330, 330, .05); setTimeout(() => pip(440, 440, .07), 70); }, cubo: () => pip(260, 900, .22, "square", .05), tapa: () => { pip(180, 60, .16, "triangle", .2); pip(1400, 900, .07, "square", .04); }, averia: () => { [420, 350, 280, 210, 120].forEach((f, i) => setTimeout(() => pip(f, f * .7, .12, "sawtooth", .07), i * 110)); }, nave: () => { [392, 523, 659, 784].forEach((f, i) => setTimeout(() => pip(f, f, .11), i * 80)); }, guia: () => { [523, 784, 1047].forEach((f, i) => setTimeout(() => pip(f, f, .12), i * 90)); } };
 
 // ---------- musica: melodias propias, una por nivel. Cada signo es una corchea; "." es silencio y "|" separa compases
 const CANCIONES = {
@@ -246,7 +289,7 @@ const CANCIONES = {
 };
 const TONO = { C: 0, "C#": 1, D: 2, "D#": 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8, A: 9, "A#": 10, Bb: 10, B: 11 }, herz = m => 440 * 2 ** ((m - 69) / 12);
 let suena = null, banda = null, paso8 = 0, sigueNota = 0, ruido;
-const cual = () => { if (TV || !conMusica || modo === "demo" || modo === "pausa" || modo === "fin") return null; if (modo !== "juega") return "menu"; if (g.fin || g.listo || vuelve) return null; return g.jefe && !g.jefe.fuera ? "jefe" : NIVELES[g.nivel].nombre.toLowerCase(); };
+const cual = () => { if (TV || !conMusica || modo === "demo" || modo === "pausa" || modo === "fin") return null; if (modo !== "juega") return "menu"; if (g.fin || g.listo || vuelve) return null; return g.jefe && !g.jefe.fuera && !g.jefe.gana ? "jefe" : NIVELES[g.nivel].nombre.toLowerCase(); };
 function musica() {
   if (!audio || audio.state !== "running") return; const t = audio.currentTime, q = cual();
   if (q !== suena) { if (banda) { banda.gain.setTargetAtTime(0, t, .04); } suena = q; paso8 = 0; sigueNota = t + .06; if (q) { banda = audio.createGain(); banda.connect(maestro()); } }
@@ -275,8 +318,8 @@ const usables = () => PERSONAJES.filter(p => p.listo && (!p.c || abiertos.includ
 personaje = (usables().find(p => p.id === lee("tarrito_personaje", "tarrito")) || PERSONAJES[0]).id;
 function elige(id) { personaje = id; guarda("tarrito_personaje", id); }
 // tras START se elige modo y personaje: filas 0 modo, 1 personaje, 2 botones. Parte en JUGAR y recuerda lo ultimo
-let filaSel = 2, botonSel = 1, avisoSel = 0, sinFin = lee("tarrito_modo", "") === "SIN FIN";
-const ponModo = v => { sinFin = v; guarda("tarrito_modo", v ? "SIN FIN" : "RUTA"); reloj = 0; pip(440, 520, .05); }, juega = () => empezar("juega", 0, undefined, sinFin);
+let filaSel = 2, botonSel = 1, avisoSel = 0, tipo = lee("tarrito_modo", "RUTA"); if (!["RUTA", "SIN FIN", "RUTA DEL DIA"].includes(tipo)) tipo = "RUTA";
+const TIPOS = ["RUTA", "RUTA DEL DIA", "SIN FIN"], ponModo = v => { tipo = v; guarda("tarrito_modo", v); reloj = 0; pip(440, 520, .05); }, juega = () => empezar("juega", 0, undefined, tipo);
 function irSeleccion() { modo = "seleccion"; filaSel = 2; botonSel = 1; avisoSel = 0; reloj = 0; traer(); pip(440, 880, .1); }
 function siluetaDe(p) {                             // los que faltan se ven como sombra
   const n = "sombra_" + p.id; if (hechos[n]) return hechos[n]; const s = I[p.id === "dorado" ? "robot" : p.id + "_quieto"], c = document.createElement("canvas"); c.width = s.width; c.height = s.height;
@@ -285,9 +328,9 @@ function siluetaDe(p) {                             // los que faltan se ven com
 function seleccion() {
   paisaje("tarde", 200); velo(.72); letrero("ELIGE TU JUEGO", W / 2, 5, 2, TURQ); if (avisoSel) avisoSel--;
   const r = rutaDe(largo), cuadro = (a, b, w, h, si, foco) => { caja("#160c1c", a, b, w, h); caja(si ? (foco && !parpadea() ? CREMA : VERDE) : "#6a5478", a + 1, b + 1, w - 2, h - 2); caja(si ? "#5a2068" : "#22142c", a + 3, b + 3, w - 6, h - 6); };
-  [["RUTA", r === "PROPIA" ? "A TU MEDIDA" : r + " - 3 NIVELES", false], [SINFIN, "HASTA QUE AGUANTES", true]].forEach(([n, d, v], i) => {
-    const a = 12 + i * 150, si = v === sinFin; cuadro(a, 24, 146, 33, si, filaSel === 0); letrero(n, a + 73, 29, 2, si ? CREMA : "#b894b8"); letrero(d, a + 73, 46, 1, si ? VERDE : "#8a6e94");
-    zona(a, 22, 146, 37, () => { filaSel = 0; ponModo(v); });
+  [["RUTA", r === "PROPIA" ? "A TU MEDIDA" : r, "RUTA"], ["DEL DIA", "SOLO HOY " + fecha(), DIA], [SINFIN, "SIN META", SINFIN]].forEach(([n, d, v], i) => {
+    const a = 12 + i * 100, si = v === tipo; cuadro(a, 24, 96, 33, si, filaSel === 0); letrero(n, a + 49, 29, 2, si ? CREMA : "#b894b8"); letrero(d, a + 48, 46, 1, si ? VERDE : "#8a6e94");
+    zona(a, 22, 96, 37, () => { filaSel = 0; ponModo(v); });
   });
   PERSONAJES.forEach((p, i) => {
     const a = 12 + i * 75, si = p.id === personaje, abierto = usables().includes(p), robot = !p.id.match(/mapache|tlacuache/); cuadro(a, 61, 71, 86, si, filaSel === 1);
@@ -311,12 +354,15 @@ const rutaDe = l => NOMBRE_RUTA.find(r => RUTAS[r].every((m, i) => m === l[i])) 
 
 // ---------- tabla de puntajes: la del PC si el juego se abrio por la red; si no, la de este equipo
 let tabla = lee("tarrito_tabla2", {}), mira = "NORMAL", nuevoPuesto = -1, letras = [...lee("tarrito_letras", "AAA")], cursor = 0, enRed = location.protocol === "http:";
-const SINFIN = "SIN FIN", TABLAS = [...NOMBRE_RUTA, SINFIN], rutaHoy = () => g && g.sinfin ? SINFIN : rutaDe(largo);
-const filas = r => tabla[r] || [], puesto = (r, p) => { const i = filas(r).findIndex(f => p > f.p); return i < 0 ? filas(r).length : i; };
-const entra = () => p0() > 0 && rutaHoy() !== "PROPIA" && puesto(rutaHoy(), p0()) < LISTA, p0 = () => g ? g.puntos : 0;
+const SINFIN = "SIN FIN", DIA = "RUTA DEL DIA", TABLAS = [...NOMBRE_RUTA, DIA, SINFIN], rutaHoy = () => g && g.sinfin ? SINFIN : g && g.dia ? DIA : rutaDe(largo);
+// la fecha del equipo, como numero: 20261227
+const hoy = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }, fecha = (n = hoy()) => String(n % 100).padStart(2, "0") + "-" + String(Math.floor(n / 100) % 100).padStart(2, "0");
+const filas = r => r === DIA ? (tabla[r] || []).filter(f => f.d === hoy()) : tabla[r] || [],      // la del dia parte de cero cada mañana
+  puesto = (r, p) => { const i = filas(r).findIndex(f => p > f.p); return i < 0 ? filas(r).length : i; };
+const entra = () => p0() > 0 && rutaHoy() !== "PROPIA" && (!g.dia || g.dia === hoy()) && puesto(rutaHoy(), p0()) < LISTA, p0 = () => g ? g.puntos : 0;
 async function traer() { if (!enRed) return; try { const r = await fetch("puntajes", { cache: "no-store" }); if (r.ok) tabla = await r.json(); } catch { } }
 async function anotar() {
-  const ruta = rutaHoy(), f = { n: letras.join(""), p: g.puntos, ...(g.sinfin && { m: Reglas.metros(g) }) }, i = puesto(ruta, f.p); mira = ruta; nuevoPuesto = i;
+  const ruta = rutaHoy(), f = { n: letras.join(""), p: g.puntos, ...(g.sinfin && { m: Reglas.metros(g) }), ...(g.dia && { d: g.dia }) }, i = puesto(ruta, f.p); mira = ruta; nuevoPuesto = i;
   tabla = { ...tabla, [ruta]: [...filas(ruta).slice(0, i), f, ...filas(ruta).slice(i)].slice(0, LISTA) }; guarda("tarrito_letras", f.n);
   if (enRed) try {
     const r = await fetch("puntajes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ruta, ...f }) });
@@ -326,23 +372,24 @@ async function anotar() {
 }
 
 const PRUEBA = location.protocol !== "https:" && Object.keys(VILLANOS).find(v => v === Q.get("villano"));      // ?villano=mosca : ruta corta con ese villano, para probar
-function empezar(m, nivel = 0, previo, sinfin = false) { modo = m; const guia = m === "juega" && nivel === 0 && (Q.has("guia") || !lee("tarrito_guia", false)); g = sinfin ? Reglas.sinfin(Date.now(), guia) : Reglas.nuevo(Date.now(), nivel, previo, m === "juega" ? PRUEBA ? 200 : largo[nivel] : 0, guia); g.soltado = false; g.corre = ALTO ? 0 : Math.round(CORRE / K); if (PRUEBA) g.villano = PRUEBA; piloto = Reglas.piloto(.09); espera = vuelve = duele = tiembla = paro = chispa = 0; trozos = []; vuelos = []; cubos = []; }
+function empezar(m, nivel = 0, previo, que = "RUTA") { modo = m; const sinfin = que === SINFIN, dia = previo ? previo.dia : que === DIA ? hoy() : 0, D = dia && Reglas.delDia(dia), guia = m === "juega" && nivel === 0 && !dia && (Q.has("guia") || !lee("tarrito_guia", false)); g = sinfin ? Reglas.sinfin(Date.now(), guia) : Reglas.nuevo(D ? D.semillas[nivel] : Date.now(), nivel, previo, D ? D.largo[nivel] : m === "juega" ? PRUEBA ? 200 : largo[nivel] : 0, guia); if (dia) g.dia = dia; g.soltado = false; g.corre = ALTO ? 0 : Math.round(CORRE / K); if (PRUEBA) g.villano = PRUEBA; piloto = Reglas.piloto(.09); espera = vuelve = duele = tiembla = paro = chispa = 0; trozos = []; vuelos = []; cubos = []; }
 function irMenu() { modo = "menu"; tras = false; reloj = 0; elegido = 0; traer(); }
 function irTabla(r, i = -1) { modo = "tabla"; tras = false; reloj = 0; mira = r; nuevoPuesto = i; }
-function sigue() { if (g.nivel < NIVELES.length - 1) empezar(modo, g.nivel + 1, g); else if (modo === "juega") { premio = Reglas.perfecta(g) && PERSONAJES.find(p => p.ruta === rutaDe(largo)) || null; if (premio) { abre(premio); SONIDO.nivel(); } modo = premio ? "premio" : "final"; espera = 0; elegido = 0; reloj = 0; } else TV ? empezar("demo") : irTabla(rutaDe(largo) === "PROPIA" ? "NORMAL" : rutaDe(largo)); }
+function sigue() { if (g.nivel < NIVELES.length - 1) empezar(modo, g.nivel + 1, g); else if (modo === "juega") { premio = !g.dia && Reglas.perfecta(g) && PERSONAJES.find(p => p.ruta === rutaDe(largo)) || null; if (premio) { abre(premio); SONIDO.nivel(); } modo = premio ? "premio" : "final"; espera = 0; elegido = 0; reloj = 0; } else TV ? empezar("demo") : irTabla(rutaDe(largo) === "PROPIA" ? "NORMAL" : rutaDe(largo)); }
 function terminar() { if (entra()) { modo = "iniciales"; cursor = 0; reloj = 0; } else irMenu(); }
 const gira = (l, v, d) => l[(l.indexOf(v) + d + l.length) % l.length];
 // pausa, fin y final comparten la forma de elegir: una lista de botones
 let vuelve = 0, tras = false;
 function pausa() { if (modo !== "juega" || g.fin || g.listo) return; modo = "pausa"; elegido = 0; reloj = 0; for (const k in tecla) tecla[k] = false; dedos.clear(); pip(500, 250, .12); }
-const seguir = () => { modo = "juega"; vuelve = 90; g.soltado = false; }, otraVez = () => empezar("juega", 0, undefined, !!g.sinfin);
+const seguir = () => { modo = "juega"; vuelve = 90; g.soltado = false; }, otraVez = () => empezar("juega", 0, undefined, g.sinfin ? SINFIN : g.dia ? DIA : "RUTA");
 const conoce = () => lee("tarrito_letras", null) !== null;
 function botones() {
   if (modo === "pausa") return [["SEGUIR", seguir], ["REINICIAR", otraVez], ["MUSICA " + (conMusica ? "SI" : "NO"), cambiaMusica], ["SONIDO " + (conSonido ? "SI" : "NO"), cambiaSonido], ["SALIR", irMenu]];
-  if (modo === "tabla") return tras ? [["OTRA VEZ", otraVez], ["MENU", irMenu]] : [["VOLVER", irMenu]];
-  if (!entra()) return [["OTRA VEZ", otraVez], ["MENU", irMenu]];
-  if (!conoce()) return [["GUARDAR PUNTAJE", terminar]];
-  return [["OTRA VEZ", () => { anotar(); otraVez(); }], ["CAMBIAR LETRAS", terminar]];
+  const manda = ["COMPARTIR", comparte];
+  if (modo === "tabla") return tras ? [["OTRA VEZ", otraVez], ["MENU", irMenu], manda] : [["VOLVER", irMenu]];
+  if (!entra()) return [["OTRA VEZ", otraVez], ["MENU", irMenu], manda];
+  if (!conoce()) return [["GUARDAR PUNTAJE", terminar], manda];
+  return [["OTRA VEZ", () => { anotar(); otraVez(); }], ["CAMBIAR LETRAS", terminar], manda];
 }
 const cambiaMusica = () => { conMusica = !conMusica; guarda("tarrito_musica", conMusica); }, cambiaSonido = () => { conSonido = !conSonido; guarda("tarrito_sonido", conSonido); pip(440, 880, .1); };
 function ajusta(fila, d) {                          // fila 0 = ruta armada; 1 a 3 = metros de cada nivel
@@ -354,12 +401,12 @@ function ajusta(fila, d) {                          // fila 0 = ruta armada; 1 a
 const letra = d => { letras[cursor] = gira([...SIGNOS], letras[cursor], d); pip(520, 560, .04); };
 const confirma = () => { if (cursor < 2) cursor++; else { modo = "tabla"; reloj = 0; elegido = 0; tras = true; anotar(); pip(523, 1046, .3); } };
 const MENU = [["START", irSeleccion], ["PUNTAJES", () => { traer(); irTabla(rutaDe(largo) === "PROPIA" ? "NORMAL" : rutaDe(largo)); }], ["INSTRUCCIONES", () => { modo = "instrucciones"; pagina = 0; reloj = 0; }], ["CODIGOS", () => { modo = "codigos"; clave = ""; aviso = null; elegido = 0; reloj = 0; }], ["OPCIONES", () => { modo = "opciones"; elegido = 0; reloj = 0; }]];
-let pagina = 0; const HOJAS = 3, pasaHoja = d => { pagina = (pagina + d + HOJAS) % HOJAS; reloj = 0; pip(440, 520, .05); };
+let pagina = 0; const HOJAS = 4, pasaHoja = d => { pagina = (pagina + d + HOJAS) % HOJAS; reloj = 0; pip(440, 520, .05); };
 function accion(a) {                                // arriba, abajo, izq, der, ok, volver
   const v = a === "arriba" ? -1 : a === "abajo" ? 1 : 0, h = a === "izq" ? -1 : a === "der" ? 1 : 0;
   if (modo === "menu") { reloj = 0; if (v) { elegido = (elegido + v + MENU.length) % MENU.length; pip(440, 520, .05); } else if (a === "ok") MENU[elegido][1](); }
   else if (modo === "seleccion") {
-    if (v) { filaSel = Math.max(0, Math.min(2, filaSel + v)); reloj = 0; pip(440, 520, .05); } else if (h) { if (filaSel === 0) ponModo(!sinFin); else if (filaSel === 1) cambia(h); else { botonSel = 1 - botonSel; reloj = 0; pip(440, 520, .05); } }
+    if (v) { filaSel = Math.max(0, Math.min(2, filaSel + v)); reloj = 0; pip(440, 520, .05); } else if (h) { if (filaSel === 0) ponModo(gira(TIPOS, tipo, h)); else if (filaSel === 1) cambia(h); else { botonSel = 1 - botonSel; reloj = 0; pip(440, 520, .05); } }
     else if (a === "volver") irMenu(); else if (a === "ok") { if (filaSel < 2) { filaSel++; botonSel = 1; reloj = 0; pip(440, 520, .05); } else botonSel ? juega() : irMenu(); }
   }
   else if (modo === "codigos") { if (a === "volver") irMenu(); }
@@ -422,14 +469,14 @@ function avanzar() {
   if (g.fin) { espera++; if (modo === "juega" && espera > 40) { modo = "fin"; elegido = 0; reloj = 0; return; } if (espera > (modo === "juega" ? 900 : 200)) { if (TV) empezar("demo"); else if (modo === "juega") terminar(); else irTabla("NORMAL"); } return; }
   if (g.listo) { espera++; for (const v of vuelos) v.t++; vuelos = vuelos.filter(v => v.t < 30); if (modo === "demo" && espera > 150) sigue(); return; }
   Reglas.paso(g, modo === "juega" ? { ...tecla, usa: tecla.uno ? 1 : tecla.dos ? 2 : 0 } : piloto(g)); efectos(g);
-  for (const e of g.eventos) { SONIDO[e]?.(); if (e === "golpe" && !TV) golpea(); if (e === "guia") guarda("tarrito_guia", true); if ((e === "grito" || e === "usa") && modo === "juega") guarda("tarrito_poderes", true); }
+  for (const e of g.eventos) { SONIDO[e]?.(); if (e === "golpe" && !TV) golpea(); if (e === "guia") guarda("tarrito_guia", true); if (e === "averia" && modo === "juega") guarda("tarrito_cubos", true); if ((e === "grito" || e === "usa") && modo === "juega") guarda("tarrito_poderes", true); }
 }
 const parpadea = () => Math.floor(reloj / 32) % 3 < 2, velo = (a = .55) => { x.globalAlpha = a; caja("#160c1c", -CORRE, 0, W, H); x.globalAlpha = 1; };
 const cuantas = g => Object.values(g.bolsa).reduce((a, b) => a + b);
 const CREMA = "#fff4c4", VERDE = "#96ff8c", TURQ = "#3fd9b8", LILA = "#de76ec";
 const marco = (a, b, w, h) => { caja("#160c1c", a, b, w, h); caja(TURQ, a + 2, b + 2, w - 4, h - 4); caja("#160c1c", a + 4, b + 4, w - 8, h - 8); };
 function flecha(a, b, d, c) { for (let i = 0; i < 6; i++) { if (d === "izq") caja(c, a + i, b + 5 - i, 1, 2 * i + 1); if (d === "der") caja(c, a + 5 - i, b + 5 - i, 1, 2 * i + 1); if (d === "arriba") caja(c, a + 5 - i, b + i, 2 * i + 1, 1); if (d === "abajo") caja(c, a + 5 - i, b + 5 - i, 2 * i + 1, 1); } }
-const mejor = (r = rutaHoy()) => { const f = filas(r)[0]; return f ? "RECORD " + f.n + " " + f.p : r === "PROPIA" ? "RUTA PROPIA" : r === SINFIN ? "SIN RECORD TODAVIA" : "RUTA " + r; };
+const mejor = (r = rutaHoy()) => { const f = filas(r)[0]; return f ? "RECORD " + f.n + " " + f.p : r === "PROPIA" ? "RUTA PROPIA" : r === SINFIN ? "SIN RECORD TODAVIA" : r === DIA ? "RUTA DEL DIA " + fecha(g.dia) : "RUTA " + r; };
 function menu() {
   paisaje("tarde", 60); edificio(I.casa, (W - I.casa.width) / 2 + 14);
   sombra(RX - 6, 44, 0); x.save(); x.translate(-6, 0); quieto(); x.restore();
@@ -448,30 +495,60 @@ function opciones() {
     flecha(154, b + 1, "izq", VERDE); flecha(256, b + 1, "der", VERDE);
     zona(140, b - 2, 36, 17, () => { elegido = i; ajusta(i, -1); }); zona(240, b - 2, 40, 17, () => { elegido = i; ajusta(i, 1); });
   });
-  const seg = largo.reduce((s, m, i) => s + m * 20 / [95, 110, 124][i] + 6, 0);
+  const seg = largo.reduce((s, m, i) => s + m * 20 / [95, 110, 124][i] + 34, 0);
   letrero("TOTAL " + largo.reduce((a, b) => a + b) + " M - UNOS " + Math.max(1, Math.round(seg / 60)) + " MIN", W / 2, 133, 1, VERDE);
   letrero(r === "PROPIA" ? "LA RUTA PROPIA NO ENTRA EN LA TABLA" : "CADA RUTA TIENE SU TABLA DE PUNTAJES", W / 2, 144, 1, r === "PROPIA" ? "#ff8a7a" : CREMA);
   if (elegido === 6) caja("#8c2a9c", 100, 155, 120, 20); letrero("VOLVER", W / 2, 158, 2, elegido === 6 ? CREMA : "#b894b8"); zona(100, 151, 120, 28, irMenu);
 }
 // fila de botones; el elegido va en morado
 function fila(l, b, ancho) {
-  const listo = reloj > 20, total = l.length * ancho + (l.length - 1) * 8;
-  l.forEach(([n, f], i) => { const a = (W - total) / 2 + i * (ancho + 8), si = i === elegido % l.length; marco(a, b, ancho, 26); if (si) caja("#8c2a9c", a + 4, b + 4, ancho - 8, 18); letrero(n, a + ancho / 2, n.length * 12 > ancho - 8 ? b + 10 : b + 6, n.length * 12 > ancho - 8 ? 1 : 2, si ? CREMA : "#d0b0d0"); zona(a - 4, b - 4, ancho + 8, 34, () => { if (listo) f(); }); });
+  // COMPARTIR va solo, en la fila de abajo; en la tabla no hay alto y van los tres juntos
+  const listo = reloj > 20, junto = modo === "tabla", m = l.length - (!junto && l.at(-1)[0] === "COMPARTIR"); if (junto && l.length === 3) ancho = 98; if (!junto && m === 1) ancho = 196;
+  const chico = junto && l.length === 3, total = m * ancho + (m - 1) * 8, b0 = b;
+  l.forEach(([n, f], i) => { const abajo = i >= m, a = abajo ? (W - ancho) / 2 : (W - total) / 2 + i * (ancho + 8), b = abajo ? b0 + 28 : b0, si = i === elegido % l.length; marco(a, b, ancho, 26); if (si) caja("#8c2a9c", a + 4, b + 4, ancho - 8, 18); const uno = chico || n.length * 12 > ancho - 8; letrero(n, a + ancho / 2, uno ? b + 10 : b + 6, uno ? 1 : 2, si ? CREMA : "#d0b0d0"); zona(a - 4, b - 4, ancho + 8, 34, () => { if (listo) f(); }); });
 }
 function enPausa() {
   escena(); velo(.72); letrero("PAUSA", W / 2, 10, 3, TURQ);
   botones().forEach(([n, f], i) => { const b = 42 + i * 26, si = i === elegido; marco(85, b, 150, 24); if (si) caja("#8c2a9c", 89, b + 4, 142, 16); letrero(n, W / 2, b + 5, 2, si ? CREMA : "#d0b0d0"); zona(80, b - 1, 160, 26, () => { elegido = i; f(); }); });
 }
-const guardado = () => entra() ? (conoce() ? "PUESTO " + (puesto(rutaHoy(), g.puntos) + 1) + " - SE GUARDA COMO " + letras.join("") : "ENTRASTE A LA TABLA DE PUNTAJES") : mejor();
+// ---------- compartir: una imagen cuadrada de 1080 con el puntaje, el personaje y los villanos vencidos
+const ENLACE = "https://capiboro.github.io/tarrito/", queRuta = () => g.dia ? "RUTA DEL DIA " + fecha(g.dia) : g.sinfin ? SINFIN + " - " + Reglas.metros(g) + " M" : rutaDe(largo) === "PROPIA" ? "RUTA PROPIA" : "RUTA " + rutaDe(largo);
+function postal() {
+  const c = Object.assign(document.createElement("canvas"), { width: 270, height: 270 }), antes = [x, W, H, PISO, RX], gana = !g.fin; grande(true); PISO = 222; x = c.getContext("2d");
+  try {
+    paisaje(NIVELES[Math.max(0, g.nivel ?? 0)].nombre.toLowerCase(), 260); x.globalAlpha = .5; caja("#160c1c", 0, 0, 270, 142); x.globalAlpha = 1;
+    x.drawImage(I.titulo, 40, 3); letrero(queRuta(), 135, 72, 2, "#ffd83c"); letrero(g.puntos, 135, 91, 6, CREMA, "#7a1420");
+    letrero("PUNTOS" + (conoce() ? " DE " + letras.join("") : "") + (g.sinfin ? "" : gana ? " - RUTA COMPLETA" : " - NIVEL " + (g.nivel + 1)), 135, 137, 1, VERDE);
+    const v = [...new Set([...(g.caidos || [])].reverse())].slice(0, 3).reverse(), eje = v.length ? 48 : 135, dib = animal() ? I[personaje + "_feliz"] : R.robot_feliz3;
+    sombra(eje, 44, 0); x.drawImage(dib, Math.round(eje - (animal() ? 72 : 50)), PISO + 3 - dib.height);
+    v.forEach((n, i) => { const s = I["vil_" + n + 3], a = 270 - v.length * 57 + i * 57 + 26; sombra(a, 40, 0); x.drawImage(s, Math.round(a - s.width / 2), PISO + 3 - s.height); });
+    if (v.length) { const t = g.sinfin && g.caidos.length > 3 ? g.caidos.length + " VILLANOS VENCIDOS" : v.length > 1 ? "VILLANOS VENCIDOS" : "VENCISTE A " + VILLANOS[v[0]].nombre, l = t.length * 6 + 8, a = Math.min(268 - l / 2, 270 - v.length * 28.5 - 4); caja("#160c1c", Math.round(a - l / 2), 152, l, 13); letrero(t, Math.round(a), 155, 1, "#ff9c4a"); }
+    caja("#160c1c", 0, 225, 270, 45); caja(TURQ, 0, 225, 270, 1); letrero("JUEGA GRATIS Y SUPERAME EN", 135, 228, 1, CREMA); letrero("CAPIBORO.GITHUB.IO", 135, 237, 2, VERDE); letrero("/TARRITO", 135, 252, 2, VERDE);
+  } finally { [x, W, H, PISO, RX] = antes; }
+  const f = Object.assign(document.createElement("canvas"), { width: 1080, height: 1080 }), k = f.getContext("2d"); k.imageSmoothingEnabled = false; k.drawImage(c, 0, 0, 1080, 1080); return f;
+}
+// en el celular abre el menu de compartir del telefono; en el computador, o si no se puede, la imagen queda en Descargas
+let porMandar = null, avisoC = null;
+function comparte() {
+  const texto = "Hice " + g.puntos + " puntos en Tarrito, Ruta del Reciclaje" + (g.dia ? " (ruta del día " + fecha(g.dia) + ")" : g.sinfin ? " (sin fin)" : "") + ". ¿Me superas?", lienzo = postal(); pip(520, 1040, .12);
+  porMandar = { texto, foto: new Promise(r => lienzo.toBlob(b => r(new File([b], "tarrito-" + g.puntos + ".png", { type: "image/png" })), "image/png")) }; if (!tactil) manda();
+}
+async function manda() {                            // el telefono exige que se abra al levantar el dedo
+  const p = porMandar; porMandar = null; if (!p) return; const f = await p.foto, d = { files: [f], text: p.texto + " " + ENLACE };
+  if (tactil && navigator.canShare && navigator.canShare(d)) try { await navigator.share(d); return; } catch (e) { if (e.name === "AbortError") return; }
+  const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); avisoC = Date.now() + 4000;
+}
+addEventListener("pointerup", manda);
+const guardado = () => avisoC > Date.now() ? "IMAGEN GUARDADA EN DESCARGAS" : entra() ? (conoce() ? "PUESTO " + (puesto(rutaHoy(), g.puntos) + 1) + " - SE GUARDA COMO " + letras.join("") : "ENTRASTE A LA TABLA DE PUNTAJES") : mejor();
 function perdiste() {
   escena(); velo(.72); letrero("FIN", W / 2, 14, 6, "#ff5a5a"); letrero(g.puntos + " PUNTOS", W / 2, 68, 3, CREMA);
-  letrero(g.sinfin ? Reglas.metros(g) + " M - " + g.vencidos + (g.vencidos === 1 ? " VILLANO VENCIDO" : " VILLANOS VENCIDOS") : "NIVEL " + (g.nivel + 1) + " - FALTARON " + Reglas.metros(g) + " M", W / 2, 98, 1, VERDE); letrero(guardado(), W / 2, 112, 1, LILA);
-  fila(botones(), 132, 126);
+  letrero(g.sinfin ? Reglas.metros(g) + " M - " + g.vencidos + (g.vencidos === 1 ? " VILLANO VENCIDO" : " VILLANOS VENCIDOS") : "NIVEL " + (g.nivel + 1) + (g.jefe && !g.jefe.fuera ? " - TE GANO " + VILLANOS[g.villano].nombre : " - FALTARON " + Reglas.metros(g) + " M"), W / 2, 98, 1, VERDE); letrero(guardado(), W / 2, 112, 1, LILA);
+  fila(botones(), 123, 126);
 }
 // instrucciones: tres hojas, con los mismos dibujos del juego
 const pon = (n, a, b) => { const s = I[n]; x.drawImage(s, Math.round(a - s.width / 2), Math.round(b - s.height)); };
 function instrucciones() {
-  paisaje("tarde", 200); velo(.78); letrero(["COMO SE JUEGA", "BASURA Y PELIGROS", "PODERES"][pagina], W / 2, 8, 2, TURQ);
+  paisaje("tarde", 200); velo(.78); letrero(["COMO SE JUEGA", "BASURA Y PELIGROS", "PODERES", "LOS VILLANOS"][pagina], W / 2, 8, 2, TURQ);
   if (pagina === 0) {
     for (const p of ["cuerpo", "tapa"]) x.drawImage(I["corre3_" + p], 57, 29); pon("robot_cerrado", 236, 102);
     letrero("SALTAR", 84, 110, 2, CREMA); letrero(tactil ? "TOCA A LA DERECHA" : "ESPACIO", 84, 127, 1, VERDE);
@@ -481,6 +558,9 @@ function instrucciones() {
     [["platano", 10], ["lata", 25], ["pescado", 50], ["dorada", 100]].forEach(([n, p], i) => { pon(n, 48 + i * 75, 58); letrero("+" + p, 48 + i * 75, 61, 2, VERDE); });
     ["neumatico0", "perro1", "calico1", "vuela1"].forEach((n, i) => pon(n, 40 + i * 78, i === 3 ? 139 : 128));
     letrero("ABAJO SALTA - AL MEDIO AGACHATE - ARRIBA SIGUE", W / 2, 133, 1, CREMA); letrero("AGACHADO NO JUNTAS BASURA", W / 2, 143, 1, "#ff8a7a");
+  } else if (pagina === 3) {
+    pon("lata", 34, 70); pon("platano", 58, 70); flecha(80, 56, "der", VERDE); cubo(112, 61); flecha(134, 56, "der", VERDE); x.save(); x.beginPath(); x.rect(150, 26, 170, 92); x.clip(); x.drawImage(I.cam_raton, 160, 28); x.drawImage(I.vil_raton3, 214, 58); x.restore(); cubo(162, 45);
+    letrero("CADA 4 BASURAS", 72, 82, 1, CREMA); letrero("SALE UN PAQUETE", 72, 92, 1, CREMA); letrero("CADA PAQUETE TAPA UN CAÑON DEL CAMION", W / 2, 124, 1, CREMA); letrero("TAPA LOS 3 Y EL VILLANO HUYE", W / 2, 136, 1, VERDE);
   } else [["iman", "IMAN", "ATRAE LA BASURA"], ["grito", "GRITO", "ESPANTA ANIMALES"], ["escudo", "ESCUDO", "AGUANTA UN GOLPE"], ["muerto", "MUERTO", "NO TE ATACAN"]].forEach(([n, t, d], i) => {
     const a = i % 2 * 158, b = 42 + (i >> 1) * 52; x.drawImage(I[n], Math.round(a + 30 - I[n].width / 2), Math.round(b + 18 - I[n].height / 2)); letrero(t, a + 107, b + 4, 2, i % 2 ? "#ff8a7a" : LILA); letrero(d, a + 107, b + 23, 1, CREMA);
   });
@@ -491,8 +571,8 @@ function instrucciones() {
 }
 const COLOR = ["#ffd83c", "#ff9c4a", "#ff6a60", LILA, "#b48cff", "#7ab0ff", TURQ, VERDE, CREMA, "#c8b8c8"];
 function puntajes() {
-  paisaje("noche", 200); velo(.72); letrero("MEJORES PUNTAJES", W / 2, 8, 2, "#ffd83c");
-  letrero(mira === SINFIN ? mira : "RUTA " + mira, W / 2, 32, 2, CREMA); flecha(72, 33, "izq", VERDE); flecha(242, 33, "der", VERDE);
+  paisaje("noche", 200); velo(.72); letrero(avisoC > Date.now() ? "IMAGEN GUARDADA" : "MEJORES PUNTAJES", W / 2, 8, 2, "#ffd83c");
+  letrero(mira === SINFIN ? mira : mira === DIA ? "DEL DIA " + fecha() : "RUTA " + mira, W / 2, 32, 2, CREMA); flecha(72, 33, "izq", VERDE); flecha(242, 33, "der", VERDE);
   zona(50, 26, 60, 26, () => accion("izq")); zona(210, 26, 60, 26, () => accion("der"));
   for (let i = 0; i < LISTA; i++) { const f = filas(mira)[i], a = i < 5 ? 84 : 238, b = 58 + i % 5 * 18; if (i === nuevoPuesto && !parpadea()) continue;
     if (mira === SINFIN) { letrero(String(i + 1).padStart(2, " ") + " " + (f ? f.n : "---"), a - 30, b, 2, f ? COLOR[i] : "#6a5478"); letrero(f ? String(f.p).padStart(5, "0") : "-----", a + 36, b - 1, 1, f ? CREMA : "#6a5478"); if (f && f.m) letrero(f.m + " M", a + 36, b + 8, 1, VERDE); }
@@ -511,8 +591,8 @@ function iniciales() {
 }
 function final() {
   paisaje("noche", 0); recicladora(META()); sombra(RX, 44, 0); quieto(); velo();
-  velo(.6); letrero("BASURERO LIMPIO", W / 2, 14, 3, TURQ); letrero(g.puntos, W / 2, 46, 5, CREMA); letrero("PUNTOS", W / 2, 86, 1, CREMA); letrero(guardado(), W / 2, 104, 1, LILA);
-  fila(botones(), 126, 126);
+  velo(.6); letrero("BASURERO LIMPIO", W / 2, 14, 3, TURQ); letrero(g.puntos, W / 2, 46, 5, CREMA); letrero(g.dia ? "PUNTOS - RUTA DEL DIA " + fecha(g.dia) : "PUNTOS", W / 2, 86, 1, CREMA); letrero(guardado(), W / 2, 104, 1, LILA);
+  fila(botones(), 118, 126);
 }
 function carteles() {
   if (g.fin) { velo(); const c = ALTO ? 171 : W / 2 - CORRE / 2; letrero("FIN", c, 60, 10, "#ff5a5a"); letrero(g.puntos, c, 150, 6, "#fff4c4"); if (modo === "juega") letrero(mejor(), W / 2, 208, 2, "#de76ec"); return; }
@@ -534,13 +614,14 @@ function carteles() {
     letrero(alto ? "SALTA" : "AGACHATE", W / 2 + 20, 62, 5, "#96ff8c"); letrero(tactil ? (alto ? "TOCA A LA DERECHA" : "MANTEN APRETADO A LA IZQUIERDA") : alto ? "APRIETA ESPACIO" : "MANTEN APRETADA LA FLECHA ABAJO", W / 2 + (tactil && alto ? 110 : 20), 106, 2, "#fff4c4"); return;
   }
   if (g.casillas.some(t => t) && modo === "juega" && g.t >= 130 && !(g.jefe && g.jefe.t < 110) && !lee("tarrito_poderes", false)) letrero(tactil ? "TOCA LA CASILLA PARA USAR EL PODER" : "TECLAS 1 Y 2 PARA USAR LOS PODERES", W / 2, 216, 1, "#ffd83c");
+  else if (g.jefe && g.jefe.tapados && !g.jefe.fase && !g.jefe.sale && modo === "juega" && !lee("tarrito_cubos", false)) letrero("CADA 4 BASURAS SALE UN PAQUETE - TAPA LOS 3 CAÑONES", W / 2, 56, 1, "#ffd83c");
   if (g.guia >= 0 && g.t >= 130) letrero("PRACTICA", W / 2, 110, 2, "#96ff8c");
   if (g.jefe && !g.jefe.fuera && (g.jefe.fase === "entra" || g.jefe.fase === "habla" || g.jefe.sale)) {
-    if (g.jefe.sale) { if (parpadea()) letrero("HUYE", W / 2 - 40, 62, 5, "#96ff8c"); if (g.sinfin && g.premio) letrero("+" + g.premio.puntos + (g.premio.vida ? " Y +1 VIDA" : " PUNTOS"), W / 2 - 40, 106, 2, "#ffd83c"); }
+    if (g.jefe.gana) { if (g.jefe.fin < HUIDA.sube + 20) letrero("VENCIDO!", W / 2 - 40, 62, 5, "#96ff8c"); else if (g.jefe.fin > HUIDA.vuela + 14) letrero("+" + g.premio.puntos + (g.premio.vida ? " Y +1 VIDA" : " PUNTOS"), W / 2 - 40, 70, 3, "#ffd83c"); }
     else letrero(VILLANOS[g.villano].nombre, W / 2, 50, 3, "#ffd83c", "#7a1420");
   }
   if (g.sinfin && g.t < 130) { letrero(SINFIN, W / 2 + 20, 64, 5, "#fff4c4"); letrero("AGUANTA LO QUE PUEDAS", W / 2 + 20, 108, 2, "#96ff8c"); }
-  else if (g.t < 130) { letrero("NIVEL " + (g.nivel + 1), W / 2 + 20, 64, 5, "#fff4c4"); letrero(n.nombre + " - " + g.meta / Reglas.METRO + " M", W / 2 + 20, 108, 2, "#96ff8c"); }
+  else if (g.t < 130) { letrero("NIVEL " + (g.nivel + 1), W / 2 + 20, 64, 5, "#fff4c4"); letrero(n.nombre + " - " + g.ruta / Reglas.METRO + " M", W / 2 + 20, 108, 2, "#96ff8c"); if (g.dia) letrero("RUTA DEL DIA " + fecha(g.dia), W / 2 + 20, 130, 1, "#ffd83c"); }
   if (sale) letrero("START", W / 2, 246, 2, "#fff4c4");
 }
 let hoja;                                          // detras de la pausa y del fin va la escena del juego, reducida
@@ -579,12 +660,14 @@ Promise.all(NOMBRES.map(n => new Promise((ok, mal) => { const i = I[n] = new Ima
   if (FOTO) {                    // ?foto=semilla&quiero=condicion : cuadro fijo para revisar
     const NV = +(Q.get("nivel") ?? -1); modo = "demo"; reloj = 1;
     if (VISTAS[Q.get("quiero")]) {
-      g = { puntos: 5670 }; modo = Q.get("quiero"); enRed = false; if (Q.has("propia")) largo = [250, 400, 700]; elegido = +(Q.get("sel") || 0); pagina = elegido % 3; cursor = 1; letras = [..."KAR"]; clave = Q.get("clave") || ""; premio = PERSONAJES[+(Q.get("sel") || 1)]; if (Q.has("pj")) { abiertos = ["dorado"]; personaje = Q.get("pj"); } nuevoPuesto = 3;
+      g = Q.get("quiero") === "fin" ? Object.assign(Reglas.nuevo(1, 0), { puntos: 5670 }) : { puntos: 5670 }; modo = Q.get("quiero"); enRed = false; tras = Q.has("yo"); if (tras) guarda("tarrito_letras", "KAR"); if (Q.has("propia")) largo = [250, 400, 700]; elegido = +(Q.get("sel") || 0); pagina = elegido % 4; cursor = 1; letras = [..."KAR"]; clave = Q.get("clave") || ""; premio = PERSONAJES[+(Q.get("sel") || 1)]; if (Q.has("pj")) { abiertos = ["dorado"]; personaje = Q.get("pj"); } nuevoPuesto = 3;
       tabla = { NORMAL: [["BOR", 8450], ["KAR", 7925], ["MAP", 6610], ["TLA", 5400], ["BOR", 4120], ["KAR", 3055], ["LAT", 1870]].map(([n, p]) => ({ n, p })) }; pantalla(); return;
     }
     const RR = Reglas.RX, hay = (g, t, k, d) => g.vidas === 3 && g.cosas.some(c => c.tipo === t && c.carril === k && Math.abs(c.x + c.w / 2 - RR) < d);
     const c = { perro0: g => g.y > 36 && hay(g, "perro", 0, 8), perro1: g => g.agachado && hay(g, "perro", 1, 6), perro2: g => g.suelo && hay(g, "perro", 2, 6), gato0: g => g.y > 36 && hay(g, "gato", 0, 8), gato1: g => g.agachado && hay(g, "gato", 1, 6), gato2: g => g.suelo && hay(g, "gato", 2, 6), paloma0: g => g.y > 36 && hay(g, "paloma", 0, 8), paloma1: g => g.agachado && hay(g, "paloma", 1, 6), paloma2: g => g.suelo && hay(g, "paloma", 2, 6),
-      aviso: g => g.cosas.some(c => c.pose === "agazapa" && c.tipo === (Q.get("cual") || "gato") && c.agaz >= +(Q.get("t") || 3)), traga: g => g.traga === 10 && g.suelo, mejora: g => g.cosas.some(c => c.tipo === Q.get("cual") && c.x < 130), dorada: g => g.cosas.some(c => c.tipo === "dorada" && c.x < 150) && g.cosas.some(c => c.tipo === "pescado"), rueda: g => g.y > 36 && g.cosas.some(c => c.tipo === "neumatico" && Math.abs(c.x + 10 - RR) < 8), muerto: g => g.poder === "muerto" && g.poderT < 230 && g.cosas.some(c => ["perro", "gato"].includes(c.tipo) && Math.abs(c.x + c.w / 2 - RR) < 34), tiro: g => g.jefe && g.jefe.t > 100 && g.cosas.some(c => c.tipo === Q.get("cual") && c.carril === +(Q.get("k") || 0) && c.x < +(Q.get("x") || 100)), avisa: g => g.jefe && g.jefe.tiro && g.jefe.lanza === 3, cambia: g => g.cambio === +(Q.get("t") || 60), escapa: g => g.jefe && g.jefe.sale && g.jefe.vx > .5, entrega: g => g.etapa === "entrega" && g.entregadas > 12, listo: g => g.listo, jefe: g => g.jefe && g.jefe.t === +(Q.get("t") || 142), huye: g => g.jefe && g.jefe.sale && g.jefe.vx > .9, bolsa: g => g.cosas.some(c => c.tipo === "bolsa" && c.x < 110), llegando: g => g.meta - g.mundo < 90, corre: g => g.t === +(Q.get("t") || 220) }[Q.get("quiero")];
+      aviso: g => g.cosas.some(c => c.pose === "agazapa" && c.tipo === (Q.get("cual") || "gato") && c.agaz >= +(Q.get("t") || 3)), traga: g => g.traga === 10 && g.suelo, mejora: g => g.cosas.some(c => c.tipo === Q.get("cual") && c.x < 130), dorada: g => g.cosas.some(c => c.tipo === "dorada" && c.x < 150) && g.cosas.some(c => c.tipo === "pescado"), rueda: g => g.y > 36 && g.cosas.some(c => c.tipo === "neumatico" && Math.abs(c.x + 10 - RR) < 8), muerto: g => g.poder === "muerto" && g.poderT < 230 && g.cosas.some(c => ["perro", "gato"].includes(c.tipo) && Math.abs(c.x + c.w / 2 - RR) < 34), tiro: g => g.jefe && g.jefe.t > 100 && g.cosas.some(c => c.tipo === Q.get("cual") && c.carril === +(Q.get("k") || 0) && c.x < +(Q.get("x") || 100)), avisa: g => g.jefe && g.jefe.tiro && g.jefe.lanza === 3, cambia: g => g.cambio === +(Q.get("t") || 60), escapa: g => g.jefe && g.jefe.sale && g.jefe.vx > .5, entrega: g => g.etapa === "entrega" && g.entregadas > 12, listo: g => g.listo, jefe: g => g.jefe && g.jefe.t === +(Q.get("t") || 142), huye: g => g.jefe && g.jefe.sale && g.jefe.vx > .9, cubo: g => g.jefe && g.jefe.cubo && g.jefe.cubo.t === +(Q.get("t") || 15) && g.jefe.tapados[2] && !g.jefe.tapados[1], gana: g => g.jefe && g.jefe.gana && g.jefe.fin === +(Q.get("t") || 150), bolsa: g => g.cosas.some(c => c.tipo === "bolsa" && c.x < 110), llegando: g => g.meta - g.mundo < 90, corre: g => g.t === +(Q.get("t") || 220) }[Q.get("quiero")];
+    if (Q.has("pj")) personaje = Q.get("pj");
+    if (Q.get("quiero") === "postal") { const q = Q.get("cual"); g = { puntos: +(Q.get("p") || 12480), nivel: +(Q.get("nivel") || 2), caidos: (Q.get("v") || "").split(",").filter(Boolean), sinfin: q === "sinfin", dia: q === "dia" ? hoy() : 0, mundo: 38000, pelea: 0, fin: Q.has("fin") }; if (Q.has("yo")) { guarda("tarrito_letras", "BOR"); letras = [..."BOR"]; } const f = postal(); f.style = "position:fixed;left:0;top:0;width:540px;height:540px;z-index:9"; document.body.append(f); return; }
     let n = 0; do { g = Q.has("sinfin") ? Reglas.sinfin(+FOTO + n) : Reglas.nuevo(+FOTO + n, NV); g.corre = ALTO ? 0 : Math.round(CORRE / K); if (Q.has("villano")) g.villano = Q.get("villano"); vuelos = []; piloto = Reglas.piloto(0); while (!g.fin && g.t < 20000 && !c(g)) { Reglas.paso(g, piloto(g)); efectos(g); } } while (!c(g) && ++n < 300); if (Q.has("modo")) { modo = Q.get("modo"); reloj = 30; enRed = false; tabla = { "SIN FIN": [["BOR", 156560, 8120], ["KAR", 40260, 2354], ["LAT", 9045, 782]].map(([n, p, m]) => ({ n, p, m })) }; mira = SINFIN; }
     pantalla(); return;
   }
