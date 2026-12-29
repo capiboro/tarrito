@@ -51,7 +51,7 @@
   // se puede partir con un premio de las misiones (uno por partida) y seguir una sola vez despues de perder: asi el ranking no depende de cuantas fichas se tengan
   const AYUDAS = ["", "vida", "iman", "doble"];
   function sinfin(semilla, guia = false, ayuda = "") {
-    const g = Object.assign(nuevo(semilla, 0, null, 0, guia), { sinfin: true, ruta: Infinity, meta: Infinity, vencidos: 0, dif: 0, proxJefe: TRAMO * METRO, premio: null, cielo: 0, cambio: 0, ayuda, continuo: false });
+    const g = Object.assign(nuevo(semilla, 0, null, 0, guia), { sinfin: true, semilla, ruta: Infinity, meta: Infinity, vencidos: 0, dif: 0, proxJefe: TRAMO * METRO, premio: null, cielo: 0, cambio: 0, ayuda, continuo: false });
     if (ayuda === "vida") g.vidas = 4; else if (ayuda) g.casillas[0] = ayuda; return g;
   }
   function continua(g) { if (!g.fin || !g.sinfin || g.continuo) return false; Object.assign(g, { fin: false, continuo: true, vidas: 1, invul: 150, racha: 0, soltado: false }); return true; }
@@ -116,7 +116,10 @@
     const alto = jefeDe(g).alto, ps = cs.filter(c => (c < 2 || alto < 1) && !g.jefe.tapados[c]), q = g.r(); if (!ps.length) { const l = v.tiros.map(([n, c]) => [n, c.filter(k => (k < 2 || alto < 1) && !g.jefe.tapados[k])]).filter(t => t[1].length); const t = l[Math.floor(q * l.length)]; return t && { tipo: t[0], carril: t[1][0] }; }
     return { tipo, carril: ps.length < 3 ? ps[Math.floor(q * ps.length)] : q < .4 ? 0 : q < alto ? 1 : 2 };
   }
-  function seFue(g) { g.jefe = { fuera: true }; if (g.sinfin) { g.jefe = null; const otros = Object.keys(VILLANOS).filter(v => v !== g.villano); g.villano = otros[Math.floor(g.r() * otros.length)]; } }
+  function seFue(g) { g.jefe = { fuera: true }; if (g.sinfin) { g.jefe = null; const otros = Object.keys(VILLANOS).filter(v => v !== g.villano); 
+    // cuanto dura cada pelea depende de quien juega; despues la pista se sortea de nuevo desde la semilla, para que en un reto sea la misma para los dos
+    g.r = azar(Math.imul(g.semilla ^ g.vencidos * 40503, 2654435761)); g.villano = otros[Math.floor(g.r() * otros.length)];
+    g.plan = []; g.sigue = null; g.topes = 0; g.prox = 70 + g.r() * 30; g.proxBasura = 20; g.proxMejora = 300 + g.r() * 500; } }
   const doradas = (g, x) => { for (let i = 0; i < 5; i++) g.cosas.push({ tipo: "dorada", carril: 1, clase: "basura", p: 100, w: 12, h: 18, x: x + 8 + i * 24, y: PISO - 45, vx: 0, fase: i }); };
   function cubos(g, j) {
     if (!j.cubo && j.carga >= LLENA && !g.agachado) { j.carga -= LLENA; j.cubo = { k: ORDEN.find(k => !j.tapados[k]), t: -LANZA, y: g.y }; g.eventos.push("arma"); }      // t negativo: toma vuelo con el paquete en la mano
