@@ -2,7 +2,7 @@
 const V = new URL(location.href).searchParams.get("v"), CAJA = "tarrito-" + V;
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(CAJA), js = "dibujo.js?v=" + V, codigo = await (await fetch(js, { cache: "reload" })).text();
-  await c.addAll(["./", "reglas.js?v=" + V, js, "version.txt", "manifest.json", "icono-192.png", "icono-512.png"].map(u => new Request(u, { cache: "reload" })));
+  await c.addAll(["./", "capiboro.js?v=" + V, "capiboro.mp3", "reglas.js?v=" + V, js, "version.txt", "manifest.json", "icono-192.png", "icono-512.png"].map(u => new Request(u, { cache: "reload" })));
   const lista = JSON.parse(/\/\* imagenes (\[.*?\]) \*\//.exec(codigo)[1]);
   for (let i = 0; i < lista.length; i += 8) await c.addAll(lista.slice(i, i + 8).map(n => new Request("img/" + n + ".png", { cache: "reload" })));
   await self.skipWaiting();
